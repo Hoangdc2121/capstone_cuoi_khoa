@@ -88,28 +88,17 @@ export default function RoomDetailBody({ room }: RoomDetailBodyProps) {
           <Reveal animation="right" visible={overviewVisible} duration={0.7}>
             <RoomDetailTabs
               activeTab={activeTab}
-              contentId={contentId}
               onChange={setActiveTab}
+              panels={{
+                overview: <RoomOverview room={room} />,
+                amenities: <RoomAmenities room={room} />,
+                policies: (
+                  <div className="[&>section]:mt-0! [&>section]:border-t-0! [&>section]:pb-0! [&>section]:pt-0!">
+                    <RoomThingsToKnow />
+                  </div>
+                ),
+              }}
             />
-
-            <div id={`${contentId}-overview`} hidden={activeTab !== "overview"}>
-              <RoomOverview room={room} />
-            </div>
-
-            <div
-              id={`${contentId}-amenities`}
-              hidden={activeTab !== "amenities"}
-            >
-              <RoomAmenities room={room} />
-            </div>
-
-            <div
-              id={`${contentId}-policies`}
-              hidden={activeTab !== "policies"}
-              className="[&>section]:mt-0! [&>section]:border-t-0! [&>section]:pb-0! [&>section]:pt-0!"
-            >
-              <RoomThingsToKnow />
-            </div>
           </Reveal>
         </div>
 

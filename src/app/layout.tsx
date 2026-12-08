@@ -5,6 +5,7 @@ import "@/styles/antd.css";
 import "@/styles/button.css";
 import "@/styles/link.css";
 import "@/styles/hero.css";
+import "@/styles/table.css";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import AntdProvider from "@/components/providers/AntdProvider";

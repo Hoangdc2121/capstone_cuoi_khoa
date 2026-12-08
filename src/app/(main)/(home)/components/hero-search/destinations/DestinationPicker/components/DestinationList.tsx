@@ -1,5 +1,6 @@
 "use client";
 
+import { Empty } from "antd";
 import type { DestinationType } from "../../../../../../../../features/destinations/types/destination.types";
 import DestinationItem from "./DestinationItem";
 
@@ -14,9 +15,16 @@ export default function DestinationList({
 }: DestinationListProps) {
   if (destinations.length === 0) {
     return (
-      <p className="mt-4 py-6 text-center text-sm text-muted-foreground">
-        Chưa có địa điểm.
-      </p>
+      <Empty
+        image={Empty.PRESENTED_IMAGE_SIMPLE}
+        description={
+          <span className="text-sm text-muted-foreground">
+            Chưa có địa điểm.
+          </span>
+        }
+        styles={{ image: { height: 32 } }}
+        className="mx-0! mt-4! mb-0! py-6"
+      />
     );
   }
 

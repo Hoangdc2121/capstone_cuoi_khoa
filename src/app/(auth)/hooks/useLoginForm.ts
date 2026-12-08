@@ -4,13 +4,20 @@ import { useRouter } from "next/navigation";
 import { signInSchema } from "@/validations/auth.schema";
 import type { ApiError, ApiSuccess } from "@/lib/api-response";
 import { notifyError, notifySuccess } from "@/utils/notification";
-import { SignInPayload } from "@/app/(auth)/types/auth.type";
+import type { SignInPayload } from "@/app/(auth)/types/auth.type";
 import { useAppDispatch } from "@/redux/hooks";
 import { setUser } from "@/app/(auth)/store/slices/authSlice";
+import type { UserRole } from "@/features/users/types/user.types";
 
 type FieldErrors = Partial<Record<keyof SignInPayload, string>>;
 
-type LoginResult = ApiSuccess<{ email: string }> | ApiError;
+type LoginResult =
+  | ApiSuccess<{
+      email: string;
+      name?: string;
+      role: UserRole | null;
+    }>
+  | ApiError;
 
 export function useLoginForm() {
   const router = useRouter();
@@ -86,11 +93,12 @@ export function useLoginForm() {
         return;
       }
 
-      dispatch(setUser(body.data));
+      const account = body.data;
 
+      dispatch(setUser(account));
       notifySuccess(body.message ?? "Đăng nhập thành công!");
 
-      router.replace("/");
+      router.replace(account.role === "ADMIN" ? "/dashboard" : "/");
       router.refresh();
     } catch {
       notifyError("Không thể kết nối, vui lòng thử lại.");

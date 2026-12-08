@@ -9,6 +9,7 @@ import useScrollReveal from "@/hooks/useScrollReveal";
 import RoomReviewForm, { type RoomReviewFormValues } from "./RoomReviewForm";
 import RoomReviewItem from "./RoomReviewItem";
 import RoomReviewsModal from "./RoomReviewsModal";
+import { Empty } from "antd";
 
 const mobileVisibleClass = "max-sm:opacity-100! max-sm:transform-none!";
 
@@ -88,9 +89,16 @@ export default function RoomReviews({
           )}
         </>
       ) : (
-        <p className="mb-0! mt-5! text-sm! leading-6! text-muted-foreground!">
-          Chưa có bình luận cho chỗ ở này.
-        </p>
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={
+            <span className="text-sm leading-6 text-muted-foreground">
+              Chưa có bình luận cho chỗ ở này.
+            </span>
+          }
+          styles={{ image: { height: 32, marginBlockEnd: 8 } }}
+          className="mx-0! mt-5! mb-0!"
+        />
       )}
 
       <section

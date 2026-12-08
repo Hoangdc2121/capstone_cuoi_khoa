@@ -86,5 +86,18 @@ export const API_CONFIG = {
 
       DELETE: (bookingId: number) => `/api/dat-phong/${bookingId}`,
     },
+    Users: {
+      GET_ALL: "/api/users",
+
+      GET_BY_ID: (userId: number) => `/api/users/${userId}`,
+
+      CREATE: "/api/users",
+
+      UPDATE: (userId: number) => `/api/users/${userId}`,
+      
+      UPLOAD_AVATAR: "/api/users/upload-avatar",
+
+      DELETE: (userId: number) => `/api/users?id=${userId}`,
+    },
   },
 };

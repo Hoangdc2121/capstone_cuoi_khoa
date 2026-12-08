@@ -1,14 +1,16 @@
 "use client";
 
-import ExploreHero from "./components/ExploreHero";
-import ExploreSearch from "./components/ExploreSearch";
-import ExploreRoomGrid from "./components/ExploreRoomGrid";
-import useExplore from "./hooks/useExplore";
 import { useState } from "react";
-import ExploreMapModal from "./components/ExploreMapModal";
+
+import ExploreHero from "./components/hero/ExploreHero";
+import ExploreMapModal from "./components/map/ExploreMapModal";
+import ExploreRoomGrid from "./components/results/ExploreRoomGrid";
+import ExploreSearch from "./components/search/ExploreSearch";
+import useExplore from "./hooks/useExplore";
 
 export default function ExploreContent() {
   const [mapOpen, setMapOpen] = useState(false);
+
   const {
     destinations,
     destinationsLoading,
@@ -19,7 +21,6 @@ export default function ExploreContent() {
     roomsError,
     retryRooms,
     roomsRef,
-    roomsVisible,
     destinationId,
     invalidDestinationId,
     selectedDestination,
@@ -47,25 +48,22 @@ export default function ExploreContent() {
         description={heroDescription}
       />
 
-      {/* Tìm theo ngày lưu trú và số khách. */}
       <ExploreSearch />
 
-      {/* Chỉ tải danh sách phòng khi cuộn tới. */}
-      <div ref={roomsRef} className="min-h-40 pt-10 sm:pt-14 lg:pt-20">
-        {roomsVisible && (
-          <ExploreRoomGrid
-            rooms={rooms}
-            destinations={destinations}
-            title={resultsTitle}
-            loading={roomsLoading}
-            error={roomsError}
-            invalidDestinationId={invalidDestinationId}
-            destinationId={destinationId}
-            onRetry={retryRooms}
-            onShowAll={() => handleSelectDestination()}
-            onViewMap={() => setMapOpen(true)}
-          />
-        )}
+      <div className="min-h-40 pt-10 sm:pt-14 lg:pt-20">
+        <ExploreRoomGrid
+          resultsRef={roomsRef}
+          rooms={rooms}
+          destinations={destinations}
+          title={resultsTitle}
+          loading={roomsLoading}
+          error={roomsError}
+          invalidDestinationId={invalidDestinationId}
+          destinationId={destinationId}
+          onRetry={retryRooms}
+          onShowAll={() => handleSelectDestination()}
+          onViewMap={() => setMapOpen(true)}
+        />
       </div>
 
       <ExploreMapModal

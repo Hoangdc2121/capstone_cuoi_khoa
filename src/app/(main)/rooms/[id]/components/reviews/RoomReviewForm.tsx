@@ -1,15 +1,14 @@
 "use client";
 
+import { ConfigProvider, Input, Rate } from "antd";
+import { Send } from "lucide-react";
 import { useId } from "react";
-import { Send, Star } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import useRoomReviewForm, {
   type RoomReviewFormValues,
 } from "@/features/rooms/hooks/useRoomReviewForm";
-import { Input } from "antd";
 
-// Giữ các import type hiện tại từ component này hoạt động.
 export type { RoomReviewFormValues } from "@/features/rooms/hooks/useRoomReviewForm";
 
 const ratingLabels = [
@@ -53,7 +52,6 @@ export default function RoomReviewForm({ onSubmit }: RoomReviewFormProps) {
         noValidate
         className="mt-6"
       >
-        {/* Chọn số sao. */}
         <fieldset
           disabled={submitting}
           aria-describedby={errors.rating ? `${id}-rating-error` : undefined}
@@ -62,48 +60,25 @@ export default function RoomReviewForm({ onSubmit }: RoomReviewFormProps) {
           <legend className="sr-only">Đánh giá chỗ ở từ 1 đến 5 sao</legend>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((value) => (
-                <label
-                  key={value}
-                  className={[
-                    "relative flex size-10 items-center justify-center rounded-lg",
-                    submitting
-                      ? "cursor-not-allowed opacity-60"
-                      : "cursor-pointer",
-                  ].join(" ")}
-                >
-                  <input
-                    type="radio"
-                    name={`${id}-rating`}
-                    value={value}
-                    checked={rating === value}
-                    aria-invalid={Boolean(errors.rating)}
-                    onChange={() => handleRatingChange(value)}
-                    className="peer sr-only"
-                  />
-
-                  <span className="group flex size-10 items-center justify-center rounded-lg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
-                    <Star
-                      size={28}
-                      strokeWidth={1.6}
-                      aria-hidden="true"
-                      className={[
-                        "transition-colors duration-200",
-                        value <= rating
-                          ? "fill-primary text-primary"
-                          : "fill-transparent text-muted-foreground/50",
-                        submitting ? "" : "group-hover:text-primary",
-                      ].join(" ")}
-                    />
-                  </span>
-
-                  <span className="sr-only">
-                    {value} sao — {ratingLabels[value]}
-                  </span>
-                </label>
-              ))}
-            </div>
+            <ConfigProvider
+              theme={{
+                components: {
+                  Rate: {
+                    starColor: "var(--primary)",
+                    starBg: "var(--muted-foreground)",
+                    starSize: 28,
+                  },
+                },
+              }}
+            >
+              <Rate
+                value={rating}
+                onChange={handleRatingChange}
+                disabled={submitting}
+                allowClear={false}
+                tooltips={ratingLabels.slice(1)}
+              />
+            </ConfigProvider>
 
             <span aria-live="polite" className="text-sm text-muted-foreground">
               {ratingLabels[rating]}
@@ -121,7 +96,6 @@ export default function RoomReviewForm({ onSubmit }: RoomReviewFormProps) {
           )}
         </fieldset>
 
-        {/* Nội dung bình luận. */}
         <div className="mt-5">
           <label
             htmlFor={`${id}-content`}
@@ -141,12 +115,9 @@ export default function RoomReviewForm({ onSubmit }: RoomReviewFormProps) {
             maxLength={2000}
             status={errors.content ? "error" : undefined}
             aria-invalid={Boolean(errors.content)}
-            aria-describedby={[
-              `${id}-count`,
-              errors.content ? `${id}-content-error` : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            aria-describedby={
+              errors.content ? `${id}-count ${id}-content-error` : `${id}-count`
+            }
             className={[
               "block! w-full! rounded-2xl! border! bg-background! px-4! py-3! text-sm! leading-7! text-foreground!",
               "placeholder:text-muted-foreground/70!",

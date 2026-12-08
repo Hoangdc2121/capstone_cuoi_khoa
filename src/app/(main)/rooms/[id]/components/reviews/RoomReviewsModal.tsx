@@ -1,6 +1,6 @@
 "use client";
 
-import { Modal } from "antd";
+import { Empty, Modal } from "antd";
 
 import type { RoomCommentType } from "@/features/rooms/types/comment.types";
 
@@ -26,19 +26,26 @@ export default function RoomReviewsModal({
       footer={null}
       title={`Bình luận từ khách (${comments.length})`}
     >
-      <div className="mt-4 max-h-[65dvh] overflow-y-auto pr-3">
+      <div className="mt-4 max-h-[65dvh] min-w-0 overflow-y-auto overscroll-contain pe-2 sm:pe-3">
         {comments.length > 0 ? (
-          <div className="divide-y divide-border">
+          <ul className="m-0 list-none divide-y divide-border p-0">
             {comments.map((review) => (
-              <div key={review.id} className="py-6 first:pt-0 last:pb-0">
+              <li key={review.id} className="min-w-0 py-5 first:pt-0 sm:py-6">
                 <RoomReviewItem review={review} />
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
-          <p className="m-0! text-sm! leading-6! text-muted-foreground!">
-            Chưa có bình luận cho chỗ ở này.
-          </p>
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={
+              <span className="text-sm leading-6 text-muted-foreground">
+                Chưa có bình luận cho chỗ ở này.
+              </span>
+            }
+            styles={{ image: { height: 28, marginBlockEnd: 6 } }}
+            className="m-0! py-4"
+          />
         )}
       </div>
     </Modal>

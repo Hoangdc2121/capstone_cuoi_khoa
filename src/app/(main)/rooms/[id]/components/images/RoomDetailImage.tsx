@@ -1,7 +1,7 @@
 "use client";
 
 import { mobileCollageTiles } from "@/app/(main)/rooms/[id]/components/images/data/roomDetailImageData";
-import { Image } from "antd";
+import { Empty, Image } from "antd";
 import { Images } from "lucide-react";
 import useRoomDetailImage from "./hooks/useRoomDetailImage";
 
@@ -103,9 +103,16 @@ export default function RoomDetailImage({
           />
         </>
       ) : (
-        <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">
-          Chưa có hình ảnh
-        </div>
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={
+            <span className="text-sm text-muted-foreground">
+              Chưa có hình ảnh
+            </span>
+          }
+          styles={{ image: { height: 32, marginBlockEnd: 8 } }}
+          className="m-0! flex h-full flex-col items-center justify-center p-6"
+        />
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import BrandLogo from "@/components/common/BrandLogo";
@@ -11,10 +12,12 @@ import { cn } from "@/lib/utils";
 import useHeader from "../client/hooks/useHeader";
 import useHeaderAccount from "../client/hooks/useHeaderAccount";
 import { desktopNavigation } from "../client/navigation/navigation";
+import AppButton from "@/components/common/AppButton";
+import AccountDropdown from "../client/components/AccountDropdown";
 
 export default function Header() {
   const { solid, isActive, handleNavigation } = useHeader();
-  const { authenticated, checking, accountHref, accountLabel } =
+  const { authenticated, checking, accountHref, accountLabel, accountEmail } =
     useHeaderAccount();
 
   return (
@@ -103,17 +106,63 @@ export default function Header() {
                   )}
                 />
               ) : (
-                <Link
-                  href={accountHref}
-                  className={cn(
-                    "hidden h-10 min-w-28 items-center justify-center rounded-full px-5 text-sm font-semibold no-underline! transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:inline-flex",
-                    solid
-                      ? "text-foreground! hover:bg-accent"
-                      : "text-primary-foreground! hover:bg-primary-foreground/10",
-                  )}
-                >
-                  {accountLabel}
-                </Link>
+                <div className="hidden shrink-0 lg:block">
+                  <AccountDropdown
+                    authenticated={authenticated}
+                    accountHref={accountHref}
+                  >
+                    {authenticated ? (
+                      <AppButton
+                        type="primary"
+                        htmlType="button"
+                        aria-haspopup="menu"
+                        className="group h-auto! min-h-11! max-w-64 gap-2.5! rounded-full! border-0! bg-primary-hover! px-4! py-2! text-primary-foreground! transition-colors hover:bg-primary-active! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <UserRound
+                          size={18}
+                          aria-hidden="true"
+                          className="shrink-0"
+                        />
+
+                        <span className="flex min-w-0 flex-col items-start text-left">
+                          <span className="whitespace-normal text-sm font-semibold leading-5 [overflow-wrap:anywhere]">
+                            {accountLabel}
+                          </span>
+
+                          {accountEmail && (
+                            <span
+                              title={accountEmail}
+                              className="max-w-full truncate text-xs font-normal leading-4 opacity-85"
+                            >
+                              {accountEmail}
+                            </span>
+                          )}
+                        </span>
+
+                        <ChevronDown
+                          size={14}
+                          aria-hidden="true"
+                          className="shrink-0 transition-transform duration-200 motion-safe:group-hover:translate-y-0.5 motion-reduce:transition-none"
+                        />
+                      </AppButton>
+                    ) : (
+                      <AppButton
+                        type="text"
+                        htmlType="button"
+                        aria-label="Mở menu tài khoản"
+                        aria-haspopup="menu"
+                        className={cn(
+                          "inline-flex! size-11! items-center justify-center rounded-full! border! p-0! transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                          solid
+                            ? "border-border! bg-card! text-foreground! hover:bg-accent!"
+                            : "border-primary-foreground/30! bg-primary-foreground/10! text-primary-foreground! hover:bg-primary-foreground/20!",
+                        )}
+                      >
+                        <UserRound size={20} aria-hidden="true" />
+                      </AppButton>
+                    )}
+                  </AccountDropdown>
+                </div>
               )}
             </div>
           </Container>

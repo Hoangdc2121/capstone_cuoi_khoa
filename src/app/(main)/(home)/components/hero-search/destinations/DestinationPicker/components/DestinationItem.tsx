@@ -1,7 +1,7 @@
 "use client";
 
 import AppButton from "@/components/common/AppButton";
-import type { DestinationType } from "../../../../../../../../features/destinations/types/destination.types";
+import type { DestinationType } from "@/features/destinations/types/destination.types";
 
 type DestinationItemProps = {
   destination: DestinationType;
@@ -13,6 +13,7 @@ export default function DestinationItem({
   onSelect,
 }: DestinationItemProps) {
   const label = `${destination.tenViTri}, ${destination.tinhThanh}`;
+  const imageSrc = destination.hinhAnh?.trim() || "/img/rooms-banner.png";
 
   return (
     <AppButton
@@ -26,7 +27,7 @@ export default function DestinationItem({
       <span className="block w-full min-w-0">
         <span className="block aspect-4/3 w-full overflow-hidden rounded-lg bg-muted">
           <img
-            src={destination.hinhAnh}
+            src={imageSrc}
             alt=""
             loading="lazy"
             className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"

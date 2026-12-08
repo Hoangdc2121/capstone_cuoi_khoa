@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 type AuthUser = {
   email: string;
+  name?: string;
 };
 
 type AuthState = {

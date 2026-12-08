@@ -13,13 +13,11 @@ import type { RoomType } from "@/features/rooms/types/room.types";
 
 import type { TripStatus } from "../constants/trips";
 
-type TripRoom = Pick<RoomType, "tenPhong" | "hinhAnh">;
-
 type TripsPageData = {
   isSignedIn: boolean;
   hasLoadError: boolean;
   bookings: BookingType[];
-  roomsById: Map<number, TripRoom>;
+  roomsById: Map<number, RoomType>;
 };
 
 const vietnamDateFormatter = new Intl.DateTimeFormat("sv-SE", {
@@ -29,7 +27,7 @@ const vietnamDateFormatter = new Intl.DateTimeFormat("sv-SE", {
 export async function getTripsPageData(
   activeStatus: TripStatus,
 ): Promise<TripsPageData> {
-  const roomsById = new Map<number, TripRoom>();
+  const roomsById = new Map<number, RoomType>();
   const cookieStore = await cookies();
   const session = await verifySessionToken(
     cookieStore.get(SESSION_COOKIE_NAME)?.value,
@@ -99,11 +97,7 @@ export async function getTripsPageData(
   for (const result of roomResults) {
     if (result.status === "fulfilled" && result.value.room) {
       const { roomId, room } = result.value;
-
-      roomsById.set(roomId, {
-        tenPhong: room.tenPhong,
-        hinhAnh: room.hinhAnh,
-      });
+      roomsById.set(roomId, room);
     }
   }
 

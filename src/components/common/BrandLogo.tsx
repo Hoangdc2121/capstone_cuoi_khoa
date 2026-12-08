@@ -1,19 +1,24 @@
 import Link from "next/link";
+
 import { cn } from "@/lib/utils";
 
 type BrandLogoProps = {
   className?: string;
   imageClassName?: string;
+  href?: string;
+  ariaLabel?: string;
 };
 
 export default function BrandLogo({
   className,
   imageClassName,
+  href = "/",
+  ariaLabel = "Ở Đâu — Về trang chủ",
 }: BrandLogoProps) {
   return (
     <Link
-      href="/"
-      aria-label="Ở Đâu — Về trang chủ"
+      href={href}
+      aria-label={ariaLabel}
       className={cn(
         "inline-flex h-16 shrink-0 items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
         className,

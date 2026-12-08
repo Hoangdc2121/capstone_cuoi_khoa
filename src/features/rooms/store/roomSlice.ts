@@ -1,7 +1,4 @@
-import {
-  createAsyncThunk,
-  createSlice,
-} from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 import type { RoomType } from "../types/room.types";
 
@@ -17,9 +14,23 @@ type RoomDetailState = {
   error: string | null;
 };
 
+type FetchRoomsPageParams = {
+  pageIndex: number;
+  pageSize: number;
+  keyword?: string;
+};
+
+type RoomPageState = {
+  data: unknown;
+  status: RoomListState["status"];
+  error: string | null;
+  requestId: string | null;
+};
+
 type RoomState = RoomListState & {
   byLocation: Record<number, RoomListState>;
   byId: Partial<Record<number, RoomDetailState>>;
+  paginated: RoomPageState;
 };
 
 const initialState: RoomState = {
@@ -28,6 +39,12 @@ const initialState: RoomState = {
   error: null,
   byLocation: {},
   byId: {},
+  paginated: {
+    data: null,
+    status: "idle",
+    error: null,
+    requestId: null,
+  },
 };
 
 type ThunkConfig = {
@@ -35,7 +52,7 @@ type ThunkConfig = {
   rejectValue: string;
 };
 
-// Tất cả phòng: dùng cho Home và lựa chọn “Tất cả”.
+// Danh sách phòng dùng cho Home và bộ lọc “Tất cả”.
 export const fetchRooms = createAsyncThunk<RoomType[], void, ThunkConfig>(
   "rooms/fetchAll",
   async (_, { rejectWithValue, signal }) => {
@@ -44,10 +61,9 @@ export const fetchRooms = createAsyncThunk<RoomType[], void, ThunkConfig>(
         method: "GET",
         signal,
       });
-
       const result = await res.json();
 
-      if (!res.ok || result.success !== true) {
+      if (!res.ok || result?.success !== true) {
         return rejectWithValue("Không thể tải danh sách phòng.");
       }
 
@@ -63,8 +79,6 @@ export const fetchRooms = createAsyncThunk<RoomType[], void, ThunkConfig>(
   {
     condition: (_, { getState }) => {
       const { status } = getState().rooms;
-
-      // Chặn gọi trùng khi đang tải hoặc đã có dữ liệu.
       return status === "idle" || status === "failed";
     },
   },
@@ -82,18 +96,17 @@ export const fetchRoomsByLocation = createAsyncThunk<
     }
 
     try {
-      const params = new URLSearchParams({
+      const query = new URLSearchParams({
         destinationId: String(destinationId),
       });
 
-      const res = await fetch(`/api/rooms?${params.toString()}`, {
+      const res = await fetch(`/api/rooms?${query.toString()}`, {
         method: "GET",
         signal,
       });
-
       const result = await res.json();
 
-      if (!res.ok || result.success !== true) {
+      if (!res.ok || result?.success !== true) {
         return rejectWithValue("Không thể tải phòng tại khu vực này.");
       }
 
@@ -115,7 +128,7 @@ export const fetchRoomsByLocation = createAsyncThunk<
   },
 );
 
-// Chi tiết phòng, lưu riêng theo ID.
+// Chi tiết phòng được lưu theo mã phòng.
 export const fetchRoomById = createAsyncThunk<RoomType, number, ThunkConfig>(
   "rooms/fetchById",
   async (roomId, { rejectWithValue, signal }) => {
@@ -128,10 +141,9 @@ export const fetchRoomById = createAsyncThunk<RoomType, number, ThunkConfig>(
         method: "GET",
         signal,
       });
-
       const result = await res.json();
 
-      if (!res.ok || result.success !== true) {
+      if (!res.ok || result?.success !== true) {
         return rejectWithValue(
           res.status === 404
             ? "Phòng không tồn tại hoặc đã bị xóa."
@@ -160,9 +172,61 @@ export const fetchRoomById = createAsyncThunk<RoomType, number, ThunkConfig>(
     condition: (roomId, { getState }) => {
       const cached = getState().rooms.byId[roomId];
 
-      // Chặn gọi trùng khi đang tải hoặc đã tải thành công.
       return !cached || cached.status === "idle" || cached.status === "failed";
     },
+  },
+);
+
+// Tìm kiếm và phân trang cho trang quản lý phòng.
+export const fetchRoomsPage = createAsyncThunk<
+  unknown,
+  FetchRoomsPageParams,
+  ThunkConfig
+>(
+  "rooms/fetchPage",
+  async ({ pageIndex, pageSize, keyword }, { rejectWithValue, signal }) => {
+    if (
+      !Number.isSafeInteger(pageIndex) ||
+      pageIndex < 0 ||
+      !Number.isSafeInteger(pageSize) ||
+      pageSize < 1
+    ) {
+      return rejectWithValue("Thông tin phân trang không hợp lệ.");
+    }
+
+    const query = new URLSearchParams({
+      pageIndex: String(pageIndex),
+      pageSize: String(pageSize),
+    });
+
+    const searchTerm = keyword?.trim();
+    if (searchTerm) {
+      query.set("keyword", searchTerm);
+    }
+
+    try {
+      const res = await fetch(`/api/rooms?${query.toString()}`, {
+        method: "GET",
+        signal,
+      });
+      const result = await res.json();
+
+      if (!res.ok || result?.success !== true) {
+        return rejectWithValue(
+          typeof result?.error?.message === "string"
+            ? result.error.message
+            : "Không thể tải danh sách phòng.",
+        );
+      }
+
+      if (result.data == null) {
+        return rejectWithValue("Dữ liệu phân trang phòng không hợp lệ.");
+      }
+
+      return result.data;
+    } catch {
+      return rejectWithValue("Không thể tải danh sách phòng. Vui lòng thử lại.");
+    }
   },
 );
 
@@ -172,7 +236,6 @@ const roomSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // Tất cả phòng.
       .addCase(fetchRooms.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -189,7 +252,6 @@ const roomSlice = createSlice({
           : (action.payload ?? "Không thể tải danh sách phòng.");
       })
 
-      // Phòng theo khu vực.
       .addCase(fetchRoomsByLocation.pending, (state, action) => {
         const destinationId = action.meta.arg;
 
@@ -216,10 +278,8 @@ const roomSlice = createSlice({
             ? null
             : (action.payload ?? "Không thể tải phòng tại khu vực này."),
         };
-      });
+      })
 
-    // Chi tiết phòng.
-    builder
       .addCase(fetchRoomById.pending, (state, action) => {
         const roomId = action.meta.arg;
 
@@ -246,7 +306,31 @@ const roomSlice = createSlice({
             ? null
             : (action.payload ?? "Không thể tải chi tiết phòng."),
         };
+      })
+
+      .addCase(fetchRoomsPage.pending, (state, action) => {
+        state.paginated.status = "loading";
+        state.paginated.error = null;
+        state.paginated.requestId = action.meta.requestId;
+      })
+      .addCase(fetchRoomsPage.fulfilled, (state, action) => {
+        if (state.paginated.requestId !== action.meta.requestId) return;
+
+        state.paginated.data = action.payload;
+        state.paginated.status = "succeeded";
+        state.paginated.error = null;
+        state.paginated.requestId = null;
+      })
+      .addCase(fetchRoomsPage.rejected, (state, action) => {
+        if (state.paginated.requestId !== action.meta.requestId) return;
+
+        state.paginated.status = action.meta.aborted ? "idle" : "failed";
+        state.paginated.error = action.meta.aborted
+          ? null
+          : (action.payload ?? "Không thể tải danh sách phòng.");
+        state.paginated.requestId = null;
       });
   },
 });
+
 export default roomSlice.reducer;

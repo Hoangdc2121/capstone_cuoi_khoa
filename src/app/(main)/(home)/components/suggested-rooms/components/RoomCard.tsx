@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import type { RoomType } from "@/features/rooms/types/room.types";
+import getRoomHref from "@/features/rooms/utils/getRoomHref";
 
 type RoomCardProps = {
   room: RoomType;
@@ -12,7 +13,7 @@ export default function RoomCard({ room, locationLabel }: RoomCardProps) {
   return (
     <article className="h-full">
       <Link
-        href={`/phong/${room.id}`}
+        href={getRoomHref(room.id, room.tenPhong)}
         aria-label={`Xem phòng ${room.tenPhong} tại ${locationLabel}`}
         className="group relative isolate block aspect-7/8 overflow-hidden rounded-2xl border border-border bg-muted text-primary-foreground! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >

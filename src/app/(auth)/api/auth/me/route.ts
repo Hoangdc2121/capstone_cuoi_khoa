@@ -1,40 +1,31 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 
-import { apiFetch, ApiFetchError } from "@/lib/api-fetch";
-import { Fail, Ok } from "@/lib/api-response";
 import {
   SESSION_COOKIE_NAME,
   verifySessionToken,
 } from "@/app/(auth)/server/session";
+import { apiFetch, ApiFetchError } from "@/lib/api-fetch";
+import { Fail, Ok } from "@/lib/api-response";
 
-// Chỉ lấy những trường cần dùng từ response backend.
 const profileResponseSchema = z.object({
   content: z.object({
     id: z.number().int().positive(),
-    email: z.string().email(),
+    email: z.email(),
+    name: z.unknown().optional(),
   }),
 });
 
 export async function GET() {
   try {
     const cookieStore = await cookies();
-
-    const sessionToken =
-      cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-    const accessToken =
-      cookieStore.get("accessToken")?.value;
+    const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    const accessToken = cookieStore.get("accessToken")?.value;
 
     if (!sessionToken || !accessToken) {
-      return Fail(
-        "UNAUTHENTICATED",
-        "Bạn chưa đăng nhập.",
-        401,
-      );
+      return Fail("UNAUTHENTICATED", "Bạn chưa đăng nhập.", 401);
     }
 
-    // Kiểm tra phiên do Next.js ký.
     const session = await verifySessionToken(sessionToken);
 
     if (!session) {
@@ -45,21 +36,14 @@ export async function GET() {
       );
     }
 
-    // Lấy ID từ phiên đã xác minh, không nhận ID từ trình duyệt.
-    const response = await apiFetch<unknown>(
-      `/api/users/${session.userId}`,
-      {
-        method: "GET",
-        cache: "no-store",
-      },
-    );
+    const response = await apiFetch<unknown>(`/api/users/${session.userId}`, {
+      method: "GET",
+      cache: "no-store",
+    });
 
     const result = profileResponseSchema.safeParse(response);
 
-    if (
-      !result.success ||
-      result.data.content.id !== session.userId
-    ) {
+    if (!result.success || result.data.content.id !== session.userId) {
       return Fail(
         "INVALID_RESPONSE",
         "Backend trả về thông tin tài khoản không hợp lệ.",
@@ -67,9 +51,14 @@ export async function GET() {
       );
     }
 
-    // Không trả mật khẩu, token hoặc toàn bộ hồ sơ.
+    const { email, name } = result.data.content;
+    const displayName = typeof name === "string" ? name.trim() : "";
+
     return Ok(
-      { email: result.data.content.email },
+      {
+        email,
+        ...(displayName ? { name: displayName } : {}),
+      },
       {
         headers: {
           "Cache-Control": "no-store",
@@ -79,18 +68,10 @@ export async function GET() {
   } catch (error) {
     if (error instanceof ApiFetchError) {
       if (error.status === 404) {
-        return Fail(
-          "ACCOUNT_NOT_FOUND",
-          "Tài khoản không còn tồn tại.",
-          401,
-        );
+        return Fail("ACCOUNT_NOT_FOUND", "Tài khoản không còn tồn tại.", 401);
       }
 
-      return Fail(
-        "PROFILE_ERROR",
-        error.message,
-        error.status,
-      );
+      return Fail("PROFILE_ERROR", error.message, error.status);
     }
 
     return Fail(

@@ -20,6 +20,7 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
+
 import type { RoomType } from "../types/room.types";
 
 type Amenity = {
@@ -35,7 +36,6 @@ type AmenityGroup = {
 };
 
 export default function getRoomAmenities(room: RoomType) {
-  // Tiện nghi lấy từ API.
   const apiAmenities: Amenity[] = [
     {
       id: "wifi",
@@ -71,7 +71,7 @@ export default function getRoomAmenities(room: RoomType) {
       id: "iron",
       label: "Bàn ủi",
       icon: Shirt,
-      available: room.banLa || room.banUi,
+      available: room.banLa === true || room.banUi === true,
     },
     {
       id: "parking",
@@ -87,7 +87,11 @@ export default function getRoomAmenities(room: RoomType) {
     },
   ];
 
-  // Tiện nghi bổ sung chưa có trường trong API.
+  const availableApiAmenities = apiAmenities.filter(
+    ({ available }) => available === true,
+  );
+
+  // Tiện nghi bổ sung dùng trong trang chi tiết phòng.
   const additionalGroups: AmenityGroup[] = [
     {
       title: "Phòng tắm",
@@ -181,17 +185,17 @@ export default function getRoomAmenities(room: RoomType) {
   ]
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => item.available),
+      items: group.items.filter(({ available }) => available),
     }))
-    .filter((group) => group.items.length > 0);
+    .filter(({ items }) => items.length > 0);
 
-  const allAmenities = groups.flatMap((group) => group.items);
-
+  const allAmenities = groups.flatMap(({ items }) => items);
   const previewAmenities = allAmenities.slice(0, 10);
 
   return {
     groups,
     allAmenities,
     previewAmenities,
+    availableApiAmenities,
   };
 }

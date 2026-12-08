@@ -9,6 +9,7 @@ import { AuthService } from "@/app/(auth)/service/Auth.service";
 import { signInSchema } from "@/validations/auth.schema";
 import { decodeJwt } from "jose";
 import { cookies } from "next/headers";
+import { UserService } from "@/features/users/services/user.service";
 
 export async function POST(request: Request) {
   try {
@@ -98,7 +99,18 @@ export async function POST(request: Request) {
     // Phiên dùng để nhận diện người dùng ở Next.js.
     cookieStore.set(SESSION_COOKIE_NAME, sessionToken, cookieOptions);
 
-    return Ok({ email: user.email }, undefined, "Đăng nhập thành công!");
+    const profile = await UserService.getById(user.id).catch(() => null);
+    const name = profile?.name.trim();
+
+    return Ok(
+      {
+        email: user.email,
+        ...(name ? { name } : {}),
+        role: profile?.role ?? null,
+      },
+      undefined,
+      "Đăng nhập thành công!",
+    );
   } catch (error) {
     if (error instanceof ApiFetchError) {
       return Fail("AUTH_ERROR", error.message, error.status);

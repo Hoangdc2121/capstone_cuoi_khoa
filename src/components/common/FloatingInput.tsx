@@ -14,6 +14,7 @@ type FloatingInputProps = {
   onBlur?: InputProps["onBlur"];
   autoComplete?: string;
   disabled?: boolean;
+  readOnly?: InputProps["readOnly"];
   error?: string;
 };
 
@@ -27,6 +28,7 @@ export default function FloatingInput({
   onBlur,
   autoComplete,
   disabled = false,
+  readOnly = false,
   error,
 }: FloatingInputProps) {
   const [focused, setFocused] = useState(false);
@@ -46,6 +48,7 @@ export default function FloatingInput({
           placeholder=" "
           value={value}
           disabled={disabled}
+          readOnly={readOnly}
           onChange={onChange}
           onFocus={() => setFocused(true)}
           onBlur={(event) => {

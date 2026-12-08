@@ -4,7 +4,9 @@ import { useCallback, useState, type ReactNode } from "react";
 
 import Container from "@/components/common/Container";
 import Reveal from "@/components/common/Reveal";
+
 import HeroBackground from "./HeroBackground";
+import HeroContentSkeleton from "./HeroContentSkeleton";
 
 type HeroSectionProps = {
   children?: ReactNode;
@@ -22,13 +24,12 @@ export default function HeroSection({ children }: HeroSectionProps) {
       aria-labelledby="home-hero-title"
       className="relative isolate bg-background lg:flex lg:min-h-svh lg:flex-col lg:justify-center"
     >
-      {/* Mobile: video nằm sau phần giới thiệu và đầu form tìm kiếm. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-105 overflow-hidden rounded-b-2xl sm:h-115 lg:inset-0 lg:h-auto lg:rounded-none">
         <HeroBackground onReveal={revealContent} />
       </div>
 
       <Container className="relative z-10 pb-8 pt-28 sm:pb-10 sm:pt-32 lg:flex lg:flex-1 lg:flex-col lg:items-center lg:justify-center lg:pb-44 lg:pt-40">
-        {/* Nội dung giới thiệu. */}
+        {!showContent && <HeroContentSkeleton showSearch={Boolean(children)} />}
         <div className="w-full text-left lg:max-w-4xl lg:text-center">
           <h1
             id="home-hero-title"
@@ -73,7 +74,6 @@ export default function HeroSection({ children }: HeroSectionProps) {
           </Reveal>
         </div>
 
-        {/* Tìm kiếm. */}
         {children && (
           <Reveal
             animation="up"
@@ -82,7 +82,7 @@ export default function HeroSection({ children }: HeroSectionProps) {
             duration={0.7}
             className="mt-6 w-full sm:mt-8 lg:mt-12 lg:max-w-5xl"
           >
-            <div id="home-search" className="scroll-mt-28">
+            <div id="home-search" inert={!showContent} className="scroll-mt-28">
               {children}
             </div>
           </Reveal>

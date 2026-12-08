@@ -6,6 +6,7 @@ import useRoomDetail from "@/features/rooms/hooks/useRoomDetail";
 
 import RoomDetailBody from "./components/RoomDetailBody";
 import RoomDetailImage from "./components/images/RoomDetailImage";
+import { Empty } from "antd";
 
 type RoomDetailContentProps = {
   roomId: number;
@@ -72,12 +73,18 @@ export default function RoomDetailContent({ roomId }: RoomDetailContentProps) {
           ) : heroRoom ? (
             <RoomDetailBody room={heroRoom} />
           ) : (
-            <p
-              role="status"
-              className="mb-0! mt-6! text-sm! text-muted-foreground!"
-            >
-              Không có dữ liệu phòng.
-            </p>
+            <div role="status">
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description={
+                  <span className="text-sm text-muted-foreground">
+                    Không có dữ liệu phòng.
+                  </span>
+                }
+                styles={{ image: { height: 40, marginBlockEnd: 8 } }}
+                className="mx-0! mt-6! mb-0! rounded-2xl border border-border bg-card px-4 py-8"
+              />
+            </div>
           )}
         </div>
       </Container>

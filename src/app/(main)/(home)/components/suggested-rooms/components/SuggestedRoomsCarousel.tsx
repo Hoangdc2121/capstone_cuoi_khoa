@@ -40,7 +40,7 @@ export default function SuggestedRoomsCarousel({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border pb-4 lg:justify-end lg:gap-x-5 lg:pb-5">
         <Link
           href="/explore"
-          className="animated-underline inline-flex! min-h-11 items-center gap-1.5 text-xs font-semibold text-primary! transition-colors duration-200 hover:text-primary-hover! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-sm lg:order-2"
+          className="animated-underline inline-flex! min-h-11 items-center gap-1.5 text-base animated-underline font-semibold text-secondary! transition-colors duration-200 hover:text-primary!"
         >
           Xem tất cả chỗ ở
           <ArrowUpRight size={16} aria-hidden="true" />

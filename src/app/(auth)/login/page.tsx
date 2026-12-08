@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import LoginForm from "../components/LoginForm";
+import LoginForm from "../components/loginForm/LoginForm";
+import AuthPageShell from "../components/shared/AuthPageShell";
 
 export const metadata: Metadata = {
   title: "Đăng nhập | Ở Đâu",
@@ -7,5 +8,12 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <LoginForm />;
+  return (
+    <AuthPageShell
+      title="Đi đâu tiếp?"
+      description="Đăng nhập để tiếp tục hành trình của bạn."
+    >
+      <LoginForm />
+    </AuthPageShell>
+  );
 }

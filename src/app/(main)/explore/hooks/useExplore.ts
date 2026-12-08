@@ -4,12 +4,12 @@ import { useRef } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 import useDestinations from "@/features/destinations/hooks/useDestinations";
-
+import { getDestinationPath } from "@/features/destinations/utils/destination-path.utils";
 import useRooms from "@/features/rooms/hooks/useRooms";
 import useIntersectionObserver from "@/hooks/useIntersectionObserver";
 
 import { destinationDescriptions } from "../../(home)/components/hero-search/destination-section/descriptions/descriptions";
-import { getDestinationPath } from "@/features/destinations/utils/destination-path.utils";
+import useUnavailableRooms from "./useUnavailableRooms";
 
 const ALL_DESTINATIONS_IMAGE = "/img/rooms-banner.png";
 
@@ -31,8 +31,6 @@ export default function useExplore() {
     once: true,
   });
 
-  // URL mới: /explore/cai-rang-can-tho-2.
-  // Vẫn đọc được URL cũ: /explore?destinationId=2.
   const rawDestinationId =
     slug === undefined
       ? searchParams.get("destinationId")
@@ -50,6 +48,8 @@ export default function useExplore() {
       ? parsedDestinationId
       : undefined;
 
+  const shouldLoadRooms = roomsVisible && !invalidDestinationId;
+
   const {
     destinations,
     loading: destinationsLoading,
@@ -59,10 +59,28 @@ export default function useExplore() {
 
   const {
     rooms: allRooms,
-    loading: roomsLoading,
+    loading: roomListLoading,
     error: roomsError,
-    retry: retryRooms,
-  } = useRooms(roomsVisible && !invalidDestinationId, destinationId);
+    retry: retryRoomList,
+  } = useRooms(shouldLoadRooms, destinationId);
+
+  const availability = useUnavailableRooms(
+    searchParams.get("checkIn"),
+    searchParams.get("checkOut"),
+    shouldLoadRooms,
+  );
+
+  const availabilityPending =
+    availability.hasDateFilter &&
+    availability.unavailableRoomIds === undefined &&
+    !availability.error;
+
+  const roomsLoading =
+    !invalidDestinationId &&
+    (!roomsVisible ||
+      roomListLoading ||
+      availability.loading ||
+      availabilityPending);
 
   const rawGuests = searchParams.get("guests");
   const parsedGuests = Number(rawGuests);
@@ -74,14 +92,26 @@ export default function useExplore() {
       ? parsedGuests
       : undefined;
 
-  const rooms =
-    guestCount === undefined
-      ? allRooms
-      : allRooms.filter((room) => room.khach >= guestCount);
+  const canShowRooms =
+    !availability.hasDateFilter ||
+    (availability.unavailableRoomIds !== undefined && !availability.error);
+
+  const rooms = canShowRooms
+    ? allRooms.filter(
+        (room) =>
+          (guestCount === undefined || room.khach >= guestCount) &&
+          !availability.unavailableRoomIds?.has(room.id),
+      )
+    : [];
 
   const selectedDestination = destinations.find(
     (destination) => destination.id === destinationId,
   );
+
+  function retryRooms() {
+    if (roomsError) retryRoomList();
+    if (availability.error) availability.retry();
+  }
 
   function handleSelectDestination(id?: number) {
     let nextPath = "/explore";
@@ -94,7 +124,6 @@ export default function useExplore() {
       nextPath = getDestinationPath(destination);
     }
 
-    // Giữ ngày và số khách khi đổi khu vực.
     const params = new URLSearchParams(searchParams.toString());
 
     params.delete("destinationId");
@@ -160,7 +189,7 @@ export default function useExplore() {
 
     rooms,
     roomsLoading,
-    roomsError,
+    roomsError: roomsError ?? availability.error,
     retryRooms,
 
     destinationId,
@@ -170,8 +199,8 @@ export default function useExplore() {
 
     heroTitle,
     heroImage,
-    heroDescription,
     destinationOptions,
     resultsTitle,
+    heroDescription,
   };
 }

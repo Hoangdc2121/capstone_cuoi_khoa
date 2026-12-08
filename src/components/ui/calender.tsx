@@ -1933,10 +1933,11 @@ export function AnimatedCalendar({
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          sideOffset={36}
-          collisionPadding={12}
-          className="w-max border-0 bg-transparent p-0 shadow-none"
           align="start"
+          side="bottom"
+          sideOffset={8}
+          collisionPadding={12}
+          className="z-[1100]! w-max border-0 bg-transparent p-0 shadow-none"
         >
           <CalendarContent
             {...(props as InternalCalendarProps)}

@@ -1,5 +1,8 @@
 "use client";
 
+import { Tabs } from "antd";
+import type { ReactNode } from "react";
+
 const tabs = [
   { id: "overview", label: "Tổng quan" },
   { id: "amenities", label: "Tiện nghi" },
@@ -10,51 +13,59 @@ export type RoomDetailTab = (typeof tabs)[number]["id"];
 
 type RoomDetailTabsProps = {
   activeTab: RoomDetailTab;
-  contentId: string;
   onChange: (tab: RoomDetailTab) => void;
+  panels: Record<RoomDetailTab, ReactNode>;
 };
 
 export default function RoomDetailTabs({
   activeTab,
-  contentId,
   onChange,
+  panels,
 }: RoomDetailTabsProps) {
   return (
-    <div
-      role="group"
-      aria-label="Chọn nội dung thông tin chỗ ở"
-      className="mb-6 flex overflow-x-auto border-b border-border"
-    >
-      {tabs.map(({ id, label }) => {
-        const active = activeTab === id;
+    <div role="group" aria-label="Thông tin chỗ ở" className="min-w-0">
+      <Tabs
+        type="line"
+        activeKey={activeTab}
+        tabBarGutter={0}
+        tabBarStyle={{ marginBottom: 24 }}
+        className="[&_.ant-tabs-ink-bar]:hidden! [&_.ant-tabs-tab]:p-0!"
+        items={tabs.map(({ id, label }) => {
+          const active = activeTab === id;
 
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={active}
-            aria-controls={`${contentId}-${id}`}
-            onClick={() => onChange(id)}
-            className={[
-              "group inline-flex shrink-0 cursor-pointer items-center justify-center px-5 py-4 text-sm font-semibold transition-colors duration-200 sm:px-6",
-              "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring",
-              active
-                ? "text-primary"
-                : "text-muted-foreground hover:text-primary",
-            ].join(" ")}
-          >
-            <span
-              className={[
-                "animated-underline pb-1",
-                "group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100",
-                active ? "after:scale-x-100!" : "",
-              ].join(" ")}
-            >
-              {label}
-            </span>
-          </button>
-        );
-      })}
+          return {
+            key: id,
+            label: (
+              <span
+                className={[
+                  "group inline-flex px-5 py-4 text-sm font-semibold sm:px-6",
+                  active
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-primary",
+                ].join(" ")}
+              >
+                <span
+                  className={[
+                    "animated-underline pb-1 group-hover:after:scale-x-100",
+                    active ? "after:scale-x-100!" : "",
+                  ].join(" ")}
+                >
+                  {label}
+                </span>
+              </span>
+            ),
+            children: panels[id],
+            forceRender: true,
+          };
+        })}
+        onChange={(key) => {
+          const tab = tabs.find(({ id }) => id === key);
+
+          if (tab) {
+            onChange(tab.id);
+          }
+        }}
+      />
     </div>
   );
 }

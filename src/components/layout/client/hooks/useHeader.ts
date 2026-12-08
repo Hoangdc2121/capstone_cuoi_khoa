@@ -14,6 +14,7 @@ export default function useHeader() {
     pathname === "/explore" ||
     pathname.startsWith("/explore/") ||
     pathname === "/trips" ||
+    pathname === "/profile" ||
     pathname.startsWith("/rooms/");
 
   const solid = !hasHero || scrolled;

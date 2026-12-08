@@ -128,7 +128,7 @@ export default function RoomOverview({ room }: RoomOverviewProps) {
             descriptionExpanded ? "" : "line-clamp-4",
           ].join(" ")}
         >
-          {description || "Chưa có mô tả cho chỗ ở này."}
+          {description?.trim() || "Chưa có mô tả cho chỗ ở này."}
         </p>
 
         {description && (

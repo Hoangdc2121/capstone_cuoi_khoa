@@ -1,18 +1,18 @@
 "use client";
 
+import { Empty } from "antd";
 import { useRef } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import Container from "@/components/common/Container";
 import Reveal from "@/components/common/Reveal";
-
+import useDestinations from "@/features/destinations/hooks/useDestinations";
+import useRooms from "@/features/rooms/hooks/useRooms";
 import useIntersectionObserver from "@/hooks/useIntersectionObserver";
 
-import useDestinations from "../../../../../features/destinations/hooks/useDestinations";
-
 import SuggestedRoomsCarousel from "./components/SuggestedRoomsCarousel";
+import SuggestedRoomsSkeleton from "./components/SuggestedRoomsSkeleton";
 import useSuggestedRooms from "./hooks/useSuggestedRooms";
-import useRooms from "@/features/rooms/hooks/useRooms";
 
 export default function SuggestedRoomsSection() {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -38,7 +38,6 @@ export default function SuggestedRoomsSection() {
   } = useDestinations(reached);
 
   const suggestedRooms = useSuggestedRooms(rooms);
-
   const loading = roomsLoading || destinationsLoading;
   const error = roomsError || destinationsError;
   const showContent = reached && !loading;
@@ -60,48 +59,15 @@ export default function SuggestedRoomsSection() {
     >
       <Container spacing="section">
         <div ref={contentRef} className="min-h-96">
-          {/* Giữ tên section cho trình đọc màn hình khi đang tải. */}
-          {loading && (
+          {!showContent && (
             <h2 id="suggested-rooms-title" className="sr-only">
               Gợi ý chỗ ở cho chuyến đi
             </h2>
           )}
 
-          {loading ? (
-            <div
-              role="status"
-              aria-label="Đang tải gợi ý chỗ ở"
-              aria-busy="true"
-            >
-              {/* Skeleton tiêu đề. */}
-              <div className="ml-auto max-w-lg space-y-3">
-                <div className="ml-auto h-10 w-3/4 animate-pulse rounded-lg bg-muted" />
-                <div className="ml-auto h-10 w-full animate-pulse rounded-lg bg-muted" />
-                <div className="ml-auto h-4 w-5/6 animate-pulse rounded bg-muted" />
-              </div>
+          {reached && loading && <SuggestedRoomsSkeleton />}
 
-              <div className="mt-6 h-16 border-b border-border" />
-
-              {/* Skeleton ba card. */}
-              <div
-                aria-hidden="true"
-                className="mt-7 grid grid-cols-1 gap-6 pb-12 sm:grid-cols-2 lg:grid-cols-3"
-              >
-                {Array.from({ length: 3 }, (_, index) => (
-                  <div
-                    key={index}
-                    className={`aspect-7/8 animate-pulse rounded-2xl bg-muted ${
-                      index === 1
-                        ? "hidden sm:block lg:translate-y-6"
-                        : index === 2
-                          ? "hidden lg:block lg:translate-y-12"
-                          : ""
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : (
+          {showContent && (
             <>
               <div className="max-w-xl text-left">
                 <h2
@@ -162,9 +128,16 @@ export default function SuggestedRoomsSection() {
                     </AppButton>
                   </div>
                 ) : suggestedRooms.length === 0 ? (
-                  <p className="mt-8 text-sm text-muted-foreground">
-                    Chưa có chỗ ở để gợi ý.
-                  </p>
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={
+                      <span className="text-sm text-muted-foreground">
+                        Chưa có chỗ ở để gợi ý.
+                      </span>
+                    }
+                    styles={{ image: { height: 32 } }}
+                    className="mx-0! mt-8! mb-0!"
+                  />
                 ) : (
                   <SuggestedRoomsCarousel
                     rooms={suggestedRooms}

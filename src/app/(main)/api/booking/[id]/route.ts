@@ -48,7 +48,6 @@ function parseBookingDate(value: unknown): string | null {
   }
 
   const isoDate = date.toISOString();
-
   return isoDate.slice(0, 10) === value ? isoDate : null;
 }
 
@@ -141,8 +140,55 @@ export async function PUT(request: Request, { params }: RouteContext) {
       return Fail("INVALID_GUEST_COUNT", "Số khách phải từ 1 trở lên.", 400);
     }
 
+    const availability = await BookingService.getAll();
+
+    if (!Array.isArray(availability?.content)) {
+      return Fail(
+        "INVALID_AVAILABILITY",
+        "Chưa kiểm tra được lịch phòng. Vui lòng thử lại.",
+        502,
+      );
+    }
+
+    const roomId = result.booking.maPhong;
+
+    const hasOverlap = availability.content.some((booking) => {
+      if (
+        !booking ||
+        booking.id === bookingId ||
+        booking.maPhong !== roomId
+      ) {
+        return false;
+      }
+
+      const existingCheckIn = parseBookingDate(
+        booking.ngayDen?.slice(0, 10),
+      );
+      const existingCheckOut = parseBookingDate(
+        booking.ngayDi?.slice(0, 10),
+      );
+
+      if (
+        !existingCheckIn ||
+        !existingCheckOut ||
+        existingCheckOut <= existingCheckIn
+      ) {
+        return false;
+      }
+
+      return ngayDen < existingCheckOut && ngayDi > existingCheckIn;
+    });
+
+    if (hasOverlap) {
+      return Fail(
+        "BOOKING_DATE_CONFLICT",
+        "Phòng đã có khách đặt trong khoảng ngày này. Vui lòng chọn ngày khác.",
+        409,
+      );
+    }
+
     const res = await BookingService.update(bookingId, {
-      maPhong: result.booking.maPhong,
+      maPhong: roomId,
       maNguoiDung: result.userId,
       ngayDen,
       ngayDi,

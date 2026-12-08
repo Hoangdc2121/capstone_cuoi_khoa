@@ -13,6 +13,7 @@ export default function DestinationCard({
   destination,
   className = "",
 }: DestinationCardProps) {
+  const image = destination.hinhAnh?.trim();
   const shortDescription =
     destinationDescriptions[destination.id]?.shortDescription ??
     "Tìm một chỗ nghỉ hợp gu và khám phá điểm đến theo cách của bạn.";
@@ -23,14 +24,16 @@ export default function DestinationCard({
       aria-label={`Khám phá chỗ ở tại ${destination.tenViTri}, ${destination.tinhThanh}`}
       className={`group relative isolate block min-h-44 overflow-hidden rounded-2xl bg-muted text-primary-foreground! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${className}`}
     >
-      <img
-        src={destination.hinhAnh}
-        alt={`${destination.tenViTri}, ${destination.tinhThanh}`}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className="absolute inset-0 h-full w-full select-none object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
-      />
+      {image && (
+        <img
+          src={image}
+          alt={`${destination.tenViTri}, ${destination.tinhThanh}`}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="absolute inset-0 h-full w-full select-none object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
+        />
+      )}
 
       {/* Giữ phần trên ảnh rõ, tăng tương phản ở vùng chữ. */}
       <div

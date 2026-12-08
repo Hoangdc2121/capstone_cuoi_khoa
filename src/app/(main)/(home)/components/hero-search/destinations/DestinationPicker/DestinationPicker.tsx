@@ -22,6 +22,7 @@ import useMediaQuery from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 import DestinationList from "./components/DestinationList";
+import DestinationListSkeleton from "./components/DestinationListSkeleton";
 
 type DestinationPickerProps = {
   id: string;
@@ -90,19 +91,7 @@ export default function DestinationPicker({
   );
 
   const content = loading ? (
-    <div
-      role="status"
-      aria-label="Đang tải địa điểm"
-      className="grid grid-cols-2 gap-3 p-1"
-    >
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="rounded-xl border border-border p-2">
-          <div className="aspect-[4/3] animate-pulse rounded-lg bg-muted" />
-          <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-muted" />
-          <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-muted" />
-        </div>
-      ))}
-    </div>
+    <DestinationListSkeleton />
   ) : loadError ? (
     <div className="rounded-xl bg-muted p-3">
       <p role="alert" className="text-sm text-destructive">

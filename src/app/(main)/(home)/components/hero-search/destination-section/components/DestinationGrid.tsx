@@ -1,31 +1,22 @@
-import type { DestinationType } from "../../../../../../../features/destinations/types/destination.types";
+import type { DestinationType } from "@/features/destinations/types/destination.types";
 
 import DestinationCard from "./DestinationCard";
+import {
+  destinationGridClassName,
+  destinationGridLimit,
+  getDestinationCardClassName,
+} from "./destinationGridLayout";
 
 type DestinationGridProps = {
   destinations: DestinationType[];
 };
 
-const layouts = [
-  "col-span-2",
-  "lg:row-span-2",
-  "",
-  "",
-  "lg:row-span-2",
-  "lg:col-span-2",
-  "",
-  "",
-  "lg:col-span-2",
-  "",
-];
-
 export default function DestinationGrid({
   destinations,
 }: DestinationGridProps) {
-  // Sao chép để không thay đổi mảng dữ liệu truyền vào.
   const orderedDestinations = [...destinations];
 
-  // Đặt ảnh tòa nhà Quận 1 vào ô dọc đầu tiên trên desktop.
+  // Đặt ảnh Quận 1 vào ô dọc đầu tiên trên desktop.
   const hcmIndex = orderedDestinations.findIndex(
     (destination) => destination.id === 1,
   );
@@ -47,30 +38,23 @@ export default function DestinationGrid({
     ];
   }
 
-  const visibleDestinations = orderedDestinations.slice(0, 10);
-
-  // Ô đầu chiếm hai cột; nếu còn ô lẻ thì cho ô cuối phủ cả hàng.
-  const expandLastCard =
-    visibleDestinations.length > 1 && visibleDestinations.length % 2 === 0;
+  const visibleDestinations = orderedDestinations.slice(
+    0,
+    destinationGridLimit,
+  );
 
   return (
-    <div className="grid auto-rows-45 grid-cols-2 gap-3 sm:auto-rows-52.5 lg:auto-rows-55 lg:grid-cols-3 lg:gap-4">
-      {visibleDestinations.map((destination, index) => {
-        const isExpandedLastCard =
-          expandLastCard && index === visibleDestinations.length - 1;
-
-        return (
-          <DestinationCard
-            key={destination.id}
-            destination={destination}
-            className={`h-full min-h-0 ${
-              isExpandedLastCard
-                ? "col-span-2 lg:col-span-1"
-                : (layouts[index] ?? "")
-            }`}
-          />
-        );
-      })}
+    <div className={destinationGridClassName}>
+      {visibleDestinations.map((destination, index) => (
+        <DestinationCard
+          key={destination.id}
+          destination={destination}
+          className={getDestinationCardClassName(
+            index,
+            visibleDestinations.length,
+          )}
+        />
+      ))}
     </div>
   );
 }

@@ -1,14 +1,16 @@
 "use client";
 
+import { Empty } from "antd";
 import { useRef } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import Container from "@/components/common/Container";
 import Reveal from "@/components/common/Reveal";
+import useDestinations from "@/features/destinations/hooks/useDestinations";
 import useIntersectionObserver from "@/hooks/useIntersectionObserver";
 
-import useDestinations from "../../../../../../features/destinations/hooks/useDestinations";
 import DestinationGrid from "./components/DestinationGrid";
+import DestinationGridSkeleton from "./components/DestinationGridSkeleton";
 
 export default function DestinationSection() {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -20,7 +22,6 @@ export default function DestinationSection() {
   });
 
   const { destinations, loading, error, retry } = useDestinations(reached);
-
   const showContent = reached && !loading;
 
   return (
@@ -54,60 +55,42 @@ export default function DestinationSection() {
         </div>
 
         <div ref={gridRef} className="mt-6 min-h-96 lg:mt-10">
-          {loading ? (
-            <div
-              role="status"
-              aria-label="Đang tải địa điểm"
-              aria-busy="true"
-              className="grid uto-rows-45 grid-cols-2 gap-3 sm:auto-rows-52.5 lg:auto-rows-55 lg:grid-cols-3 lg:gap-4"
-            >
-              {Array.from({ length: 10 }, (_, index) => {
-                const layouts = [
-                  "col-span-2",
-                  "lg:row-span-2",
-                  "",
-                  "",
-                  "lg:row-span-2",
-                  "lg:col-span-2",
-                  "",
-                  "",
-                ];
+          {reached &&
+            (loading ? (
+              <DestinationGridSkeleton />
+            ) : (
+              <Reveal animation="up" visible={showContent} delay={0.8}>
+                {error ? (
+                  <div className="rounded-2xl border border-border bg-card p-6">
+                    <p role="alert" className="m-0! text-sm text-destructive">
+                      {error}
+                    </p>
 
-                return (
-                  <div
-                    key={index}
-                    aria-hidden="true"
-                    className={`animate-pulse rounded-2xl bg-muted ${layouts[index]}`}
+                    <AppButton
+                      type="default"
+                      htmlType="button"
+                      onClick={retry}
+                      className="mt-3 text-primary!"
+                    >
+                      Thử lại
+                    </AppButton>
+                  </div>
+                ) : destinations.length === 0 ? (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={
+                      <span className="text-sm text-muted-foreground">
+                        Chưa có địa điểm để hiển thị.
+                      </span>
+                    }
+                    styles={{ image: { height: 32 } }}
+                    className="m-0! py-4"
                   />
-                );
-              })}
-            </div>
-          ) : (
-            <Reveal animation="up" visible={showContent} delay={0.8}>
-              {error ? (
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <p role="alert" className="m-0! text-sm text-destructive">
-                    {error}
-                  </p>
-
-                  <AppButton
-                    type="default"
-                    htmlType="button"
-                    onClick={retry}
-                    className="mt-3 text-primary!"
-                  >
-                    Thử lại
-                  </AppButton>
-                </div>
-              ) : destinations.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Chưa có địa điểm để hiển thị.
-                </p>
-              ) : (
-                <DestinationGrid destinations={destinations} />
-              )}
-            </Reveal>
-          )}
+                ) : (
+                  <DestinationGrid destinations={destinations} />
+                )}
+              </Reveal>
+            ))}
         </div>
       </Container>
     </section>

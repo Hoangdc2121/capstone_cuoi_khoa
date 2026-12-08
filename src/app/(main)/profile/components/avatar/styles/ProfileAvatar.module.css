@@ -1,0 +1,11 @@
+.overlay {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (any-hover: hover) {
+  .trigger:hover > .overlay {
+    visibility: visible;
+    opacity: 1;
+  }
+}

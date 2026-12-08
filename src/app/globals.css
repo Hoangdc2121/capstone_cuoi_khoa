@@ -202,3 +202,12 @@
     color: var(--primary-foreground);
   }
 }
+
+@utility skeleton-overlay {
+  @apply rounded;
+  background-color: color-mix(
+    in oklab,
+    var(--color-primary-foreground) 25%,
+    transparent
+  ) !important;
+}
