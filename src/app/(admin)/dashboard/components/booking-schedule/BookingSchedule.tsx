@@ -1,4 +1,4 @@
-import { ChevronRight, LogIn, LogOut } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import AnimatedArrowLink from "@/components/common/AnimatedArrowLink";
 import type getDashboardData from "../../server/getDashboardData";

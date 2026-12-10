@@ -8,6 +8,7 @@ import useRoomReviewsSection from "@/features/rooms/hooks/useRoomReviewsSection"
 import type { RoomType } from "@/features/rooms/types/room.types";
 import getRoomReviewSummary from "@/features/rooms/utils/getRoomReviewSummary";
 import useScrollReveal from "@/hooks/useScrollReveal";
+import { formatMoney } from "@/lib/format-money";
 
 import RoomDetailTabs, { type RoomDetailTab } from "./RoomDetailTabs";
 import RoomAmenities from "./amenities/RoomAmenities";
@@ -135,7 +136,7 @@ export default function RoomDetailBody({ room }: RoomDetailBodyProps) {
         <div className="fixed inset-x-0 bottom-[calc(var(--mobile-nav-height,64px)+env(safe-area-inset-bottom,0px))] z-40 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md lg:hidden">
           <p className="m-0! min-w-0 text-sm! text-foreground!">
             <span className="text-base font-semibold">
-              {room.giaTien.toLocaleString("vi-VN")} USD
+              {formatMoney(room.giaTien, "USD")}
             </span>{" "}
             <span className="text-muted-foreground">/ đêm</span>
           </p>

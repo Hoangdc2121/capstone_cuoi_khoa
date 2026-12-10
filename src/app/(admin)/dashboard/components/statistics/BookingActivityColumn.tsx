@@ -8,6 +8,7 @@ import {
   type getBookingChartData,
 } from "./getBookingChartData";
 import { useBookingChartColors } from "./hooks/useBookingChartColors";
+import { Spin } from "antd";
 
 const CHART_HEIGHT = 240;
 
@@ -16,10 +17,15 @@ const Column = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div style={{ height: CHART_HEIGHT }}>
-        <p role="status" className="text-sm text-muted-foreground">
-          Đang tải biểu đồ…
-        </p>
+      <div
+        role="status"
+        className="flex min-h-56 flex-col items-center justify-center gap-3"
+      >
+        <span aria-hidden="true">
+          <Spin />
+        </span>
+
+        <span className="text-sm text-muted-foreground">Đang tải biểu đồ…</span>
       </div>
     ),
   },

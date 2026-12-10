@@ -1,25 +1,19 @@
 "use client";
 
-import { Collapse, Empty } from "antd";
-import { ImageOff } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import AppImagePlaceholder from "@/components/common/AppImagePlaceholder";
 import Reveal from "@/components/common/Reveal";
+import RoomAmenitiesCollapse from "@/features/rooms/components/RoomAmenitiesCollapse";
 import type { RoomType } from "@/features/rooms/types/room.types";
 import getRoomAmenities from "@/features/rooms/utils/getRoomAmenities";
 import useScrollReveal from "@/hooks/useScrollReveal";
-import RoomAmenitiesCollapse from "@/features/rooms/components/RoomAmenitiesCollapse";
+import { formatMoney } from "@/lib/format-money";
 
 type ManagedRoomCardProps = {
   room: RoomType;
   actions?: ReactNode;
 };
-
-const priceFormatter = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-  maximumFractionDigits: 0,
-});
 
 function RoomCardImage({ src }: { src?: string }) {
   const [failed, setFailed] = useState(false);
@@ -37,18 +31,7 @@ function RoomCardImage({ src }: { src?: string }) {
           className="size-full select-none object-cover"
         />
       ) : (
-        <Empty
-          image={
-            <ImageOff aria-hidden="true" className="size-6" strokeWidth={1.5} />
-          }
-          description={
-            <span className="text-xs font-medium text-muted-foreground">
-              Chưa có ảnh
-            </span>
-          }
-          styles={{ image: { height: "auto", marginBlockEnd: 0 } }}
-          className="m-0! flex h-full flex-col items-center justify-center gap-2 p-4 text-muted-foreground"
-        />
+        <AppImagePlaceholder />
       )}
     </div>
   );
@@ -92,7 +75,7 @@ export default function ManagedRoomCard({
 
               <p className="m-0! text-sm! leading-6!">
                 <span className="font-semibold tabular-nums">
-                  {priceFormatter.format(room.giaTien)}
+                  {formatMoney(room.giaTien, "USD")}
                 </span>
                 <span className="text-muted-foreground"> / đêm</span>
               </p>

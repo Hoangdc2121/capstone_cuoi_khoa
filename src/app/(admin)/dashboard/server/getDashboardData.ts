@@ -1,20 +1,14 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-
-import {
-  SESSION_COOKIE_NAME,
-  verifySessionToken,
-} from "@/app/(auth)/server/session";
 import type { BookingType } from "@/features/booking/types/booking.types";
-import type { CommentType } from "@/features/rooms/types/comment.types";
 import type { RoomType } from "@/features/rooms/types/room.types";
 import type { UserProfileType } from "@/features/users/types/user.types";
-import { apiFetch, type ApiResponse } from "@/lib/api-fetch";
 
-type AdminAccountResponse = Pick<UserProfileType, "id"> & {
-  role?: string;
-};
+import { getAdminToken, readList } from "./dashboardApi";
+import {
+  buildDashboardReviewData,
+  readDashboardReviews,
+} from "./getDashboardReviews";
 
 type BookingDates = {
   checkIn: string;
@@ -26,6 +20,10 @@ type ActivityPoint = {
   label: string;
   checkIn: number;
   checkOut: number;
+};
+
+type DashboardDataOptions = {
+  includeReviews?: boolean;
 };
 
 const DASHBOARD_PREVIEW_LIMIT = 3;
@@ -87,56 +85,12 @@ function sumCheckIns(points: ActivityPoint[]) {
   return points.reduce((total, point) => total + point.checkIn, 0);
 }
 
-async function readList<T>(
-  endpoint: string,
-  headers?: HeadersInit,
-): Promise<T[] | null> {
-  try {
-    const response = await apiFetch<ApiResponse<T[]>>(endpoint, {
-      method: "GET",
-      headers,
-    });
-
-    return response?.statusCode === 200 && Array.isArray(response.content)
-      ? response.content
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-async function getAdminToken(): Promise<string | null> {
-  try {
-    const cookieStore = await cookies();
-    const session = await verifySessionToken(
-      cookieStore.get(SESSION_COOKIE_NAME)?.value,
-    );
-    const token = cookieStore.get("accessToken")?.value;
-
-    if (!session || !token) return null;
-
-    const response = await apiFetch<ApiResponse<AdminAccountResponse>>(
-      `/api/users/${session.userId}`,
-      {
-        method: "GET",
-        headers: { token },
-      },
-    );
-
-    return response?.statusCode === 200 &&
-      response.content?.id === session.userId &&
-      response.content.role === "ADMIN"
-      ? token
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-export default async function getDashboardData() {
+export default async function getDashboardData({
+  includeReviews = true,
+}: DashboardDataOptions = {}) {
   const [rooms, reviews, adminToken] = await Promise.all([
     readList<RoomType>("/api/phong-thue"),
-    readList<CommentType>("/api/binh-luan"),
+    includeReviews ? readDashboardReviews() : null,
     getAdminToken(),
   ]);
 
@@ -149,6 +103,12 @@ export default async function getDashboardData() {
 
   const roomsById = new Map(rooms?.map((room) => [room.id, room] as const));
   const usersById = new Map(users?.map((user) => [user.id, user] as const));
+
+  const { averageRating, recentReviews } = buildDashboardReviewData(
+    reviews,
+    roomsById,
+    usersById,
+  );
 
   const today = vietnamDate.format(new Date());
   const currentMonth = today.slice(0, 7);
@@ -223,22 +183,6 @@ export default async function getDashboardData() {
       }
     : null;
 
-  const validReviews = reviews?.filter(
-    ({ saoBinhLuan }) =>
-      Number.isFinite(saoBinhLuan) && saoBinhLuan >= 1 && saoBinhLuan <= 5,
-  );
-
-  const averageRating = validReviews?.length
-    ? validReviews.reduce((sum, review) => sum + review.saoBinhLuan, 0) /
-      validReviews.length
-    : null;
-
-  const sortedReviews = validReviews
-    ?.slice()
-    .sort(
-      (a, b) => b.ngayBinhLuan.localeCompare(a.ngayBinhLuan) || b.id - a.id,
-    );
-
   return {
     stats: {
       totalRooms: rooms?.length ?? null,
@@ -272,19 +216,6 @@ export default async function getDashboardData() {
           .slice(0, DASHBOARD_PREVIEW_LIMIT)
       : null,
 
-    recentReviews:
-      sortedReviews?.slice(0, 5).map((review) => {
-        const user = usersById.get(review.maNguoiBinhLuan);
-        const room = roomsById.get(review.maPhong);
-
-        return {
-          id: review.id,
-          guestName: user?.name ?? `Khách #${review.maNguoiBinhLuan}`,
-          guestAvatar: user?.avatar?.trim() || null,
-          roomName: room?.tenPhong ?? `Phòng #${review.maPhong}`,
-          rating: review.saoBinhLuan,
-          comment: review.noiDung,
-        };
-      }) ?? null,
+    recentReviews,
   };
 }

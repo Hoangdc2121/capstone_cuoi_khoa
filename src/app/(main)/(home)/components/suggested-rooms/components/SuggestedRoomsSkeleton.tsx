@@ -15,11 +15,11 @@ export default function SuggestedRoomsSkeleton() {
 
       <div aria-hidden="true">
         <div className="flex items-center justify-between gap-3 border-b border-border pb-4 lg:justify-end lg:gap-5 lg:pb-5">
-          <AppSkeleton className="h-5 w-36 rounded-md" />
+          <AppSkeleton className="skeleton-overlay h-5 w-36 rounded-md" />
 
           <div className="flex shrink-0 items-center gap-2">
-            <AppSkeleton className="size-11 rounded-full" />
-            <AppSkeleton className="size-11 rounded-full" />
+            <AppSkeleton className="skeleton-overlay size-11 rounded-full" />
+            <AppSkeleton className="skeleton-overlay size-11 rounded-full" />
           </div>
         </div>
 

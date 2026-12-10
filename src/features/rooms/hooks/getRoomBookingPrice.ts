@@ -4,14 +4,6 @@ const CLEANING_FEE = 10;
 const SERVICE_FEE_RATE = 0.05;
 const WEEKLY_DISCOUNT_RATE = 0.1;
 
-const priceFormatter = new Intl.NumberFormat("vi-VN", {
-  maximumFractionDigits: 2,
-});
-
-export function formatPrice(value: number) {
-  return priceFormatter.format(value);
-}
-
 function roundMoney(value: number) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }

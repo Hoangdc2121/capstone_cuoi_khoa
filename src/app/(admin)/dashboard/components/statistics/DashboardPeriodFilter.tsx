@@ -1,6 +1,6 @@
 "use client";
 
-import { ConfigProvider, Segmented } from "antd";
+import AppSegmented from "@/components/common/AppSegmented";
 
 export type Period = "week" | "month" | "year";
 
@@ -22,32 +22,11 @@ export default function DashboardPeriodFilter({
   ariaLabel,
 }: DashboardPeriodFilterProps) {
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          fontFamily: "var(--font-be-vietnam-pro), sans-serif",
-        },
-        components: {
-          Segmented: {
-            trackBg: "var(--muted)",
-            trackPadding: 4,
-            itemColor: "var(--muted-foreground)",
-            itemHoverBg: "var(--card)",
-            itemHoverColor: "var(--foreground)",
-            itemActiveBg: "var(--accent)",
-            itemSelectedBg: "var(--accent)",
-            itemSelectedColor: "var(--accent-foreground)",
-          },
-        },
-      }}
-    >
-      <Segmented<Period>
-        aria-label={ariaLabel}
-        options={periodOptions}
-        value={value}
-        onChange={onChange}
-        className="rounded-full! text-xs! font-medium [&_.ant-segmented-item]:rounded-full! [&_.ant-segmented-thumb]:rounded-full!"
-      />
-    </ConfigProvider>
+    <AppSegmented<Period>
+      ariaLabel={ariaLabel}
+      options={periodOptions}
+      value={value}
+      onChange={onChange}
+    />
   );
 }

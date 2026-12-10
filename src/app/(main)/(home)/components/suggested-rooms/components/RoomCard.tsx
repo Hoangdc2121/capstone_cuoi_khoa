@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 import type { RoomType } from "@/features/rooms/types/room.types";
 import getRoomHref from "@/features/rooms/utils/getRoomHref";
+import { formatMoney } from "@/lib/format-money";
 
 type RoomCardProps = {
   room: RoomType;
@@ -34,7 +35,7 @@ export default function RoomCard({ room, locationLabel }: RoomCardProps) {
 
         {/* Giá phòng. */}
         <span className="absolute left-3 top-3 rounded-full border border-border bg-card/95 px-3 py-1.5 text-xs font-semibold text-card-foreground! backdrop-blur-sm sm:left-4 sm:top-4">
-          {room.giaTien} USD
+          {formatMoney(room.giaTien, "USD")}
           <span className="font-normal"> / đêm</span>
         </span>
 

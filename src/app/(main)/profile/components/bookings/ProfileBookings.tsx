@@ -1,14 +1,15 @@
+import { Empty } from "antd";
 import Link from "next/link";
 
+import AppImagePlaceholder from "@/components/common/AppImagePlaceholder";
 import type { BookingType } from "@/features/booking/types/booking.types";
 import { RoomService } from "@/features/rooms/services/Room.service";
+import getRoomHref from "@/features/rooms/utils/getRoomHref";
 import { apiFetch, type ApiResponse } from "@/lib/api-fetch";
 
 import TripCard from "../../../trips/components/results/TripCard";
 import { formatTripDate } from "../../../trips/utils/formatTripDate";
 import ProfileBookingRow from "./ProfileBookingRow";
-import { Empty } from "antd";
-import getRoomHref from "@/features/rooms/utils/getRoomHref";
 
 type ProfileBookingsProps = {
   bookings: readonly BookingType[];
@@ -153,16 +154,7 @@ export default async function ProfileBookings({
                         className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03] motion-safe:group-focus-visible:scale-[1.03]"
                       />
                     ) : (
-                      <Empty
-                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                        description={
-                          <span className="text-sm text-muted-foreground">
-                            Chưa có hình ảnh
-                          </span>
-                        }
-                        styles={{ image: { height: 24, marginBlockEnd: 4 } }}
-                        className="m-0! flex size-full flex-col items-center justify-center p-3"
-                      />
+                      <AppImagePlaceholder />
                     )}
                   </div>
 

@@ -1,8 +1,7 @@
 "use client";
 
 import { Drawer } from "antd";
-import { LogIn, X } from "lucide-react";
-import Link from "next/link";
+import { X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import AppButton from "@/components/common/AppButton";
@@ -10,6 +9,7 @@ import { AnimatedThemeToggle } from "@/components/ui/animated-theme-toggle";
 
 import AdminHeader from "./AdminHeader";
 import AdminSidebar, { AdminNavigation } from "./AdminSidebar";
+import AdminSidebarAccount from "./AdminSidebarAccount";
 
 type AdminShellProps = {
   children: ReactNode;
@@ -91,15 +91,8 @@ export default function AdminShell({ children }: AdminShellProps) {
 
         <AdminNavigation expanded onNavigate={closeMobileMenu} />
 
-        <div className="mt-auto shrink-0 pt-4">
-          <Link
-            href="/login"
-            onClick={closeMobileMenu}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-4 font-sans text-sm font-medium text-card-foreground! no-underline! transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <LogIn aria-hidden="true" className="size-4 shrink-0" />
-            Đăng nhập
-          </Link>
+        <div className="mt-auto shrink-0">
+          <AdminSidebarAccount expanded onLoginClick={closeMobileMenu} />
         </div>
       </Drawer>
     </div>

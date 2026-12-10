@@ -4,11 +4,8 @@ import { Modal } from "antd";
 
 import AppButton from "@/components/common/AppButton";
 import type { RoomBookingConfirmModalProps } from "@/features/booking/types/booking.types";
-import { formatPrice } from "@/features/rooms/hooks/getRoomBookingPrice";
-
-function formatBookingDate(value: string) {
-  return value.split("-").reverse().join("/");
-}
+import { formatDate } from "@/lib/format-date";
+import { formatMoney } from "@/lib/format-money";
 
 export default function RoomBookingConfirmModal({
   open,
@@ -69,14 +66,14 @@ export default function RoomBookingConfirmModal({
             <div>
               <dt className="text-xs text-muted-foreground">Nhận phòng</dt>
               <dd className="m-0! mt-1! font-medium text-foreground">
-                {formatBookingDate(checkIn)}
+                {formatDate(checkIn)}
               </dd>
             </div>
 
             <div>
               <dt className="text-xs text-muted-foreground">Trả phòng</dt>
               <dd className="m-0! mt-1! font-medium text-foreground">
-                {formatBookingDate(checkOut)}
+                {formatDate(checkOut)}
               </dd>
             </div>
           </dl>
@@ -90,7 +87,7 @@ export default function RoomBookingConfirmModal({
               Tổng tiền dự kiến
             </span>
             <strong className="text-lg text-foreground">
-              {formatPrice(total)} USD
+              {formatMoney(total, "USD")}
             </strong>
           </div>
         </div>

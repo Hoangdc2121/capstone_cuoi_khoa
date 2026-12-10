@@ -9,7 +9,7 @@ import useLogout from "../hooks/useLogout";
 
 type AccountDropdownProps = {
   authenticated: boolean;
-  accountHref: string;
+  accountHref?: string;
   accountEmail?: string | undefined;
   placement?: "bottomRight" | "topRight";
   children: ReactElement;
@@ -32,16 +32,20 @@ export default function AccountDropdown({
 
   const items: NonNullable<MenuProps["items"]> = authenticated
     ? [
-        {
-          key: "profile",
-          icon: <UserRound size={16} aria-hidden="true" />,
-          className: pinkItemClassName,
-          label: (
-            <Link href={accountHref} className={menuLinkClassName}>
-              Hồ sơ cá nhân
-            </Link>
-          ),
-        },
+        ...(accountHref
+          ? [
+              {
+                key: "profile",
+                icon: <UserRound size={16} aria-hidden="true" />,
+                className: pinkItemClassName,
+                label: (
+                  <Link href={accountHref} className={menuLinkClassName}>
+                    Hồ sơ cá nhân
+                  </Link>
+                ),
+              },
+            ]
+          : []),
         {
           key: "logout",
           icon: <LogOut size={16} aria-hidden="true" />,
@@ -56,7 +60,7 @@ export default function AccountDropdown({
           icon: <LogIn size={16} aria-hidden="true" />,
           className: pinkItemClassName,
           label: (
-            <Link href={accountHref} className={menuLinkClassName}>
+            <Link href={accountHref ?? "/login"} className={menuLinkClassName}>
               Đăng nhập
             </Link>
           ),

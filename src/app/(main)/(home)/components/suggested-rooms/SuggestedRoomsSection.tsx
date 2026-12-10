@@ -38,9 +38,8 @@ export default function SuggestedRoomsSection() {
   } = useDestinations(reached);
 
   const suggestedRooms = useSuggestedRooms(rooms);
-  const loading = roomsLoading || destinationsLoading;
+  const loading = !reached || roomsLoading || destinationsLoading;
   const error = roomsError || destinationsError;
-  const showContent = reached && !loading;
 
   function handleRetry() {
     if (roomsError) {
@@ -59,15 +58,14 @@ export default function SuggestedRoomsSection() {
     >
       <Container spacing="section">
         <div ref={contentRef} className="min-h-96">
-          {!showContent && (
-            <h2 id="suggested-rooms-title" className="sr-only">
-              Gợi ý chỗ ở cho chuyến đi
-            </h2>
-          )}
-
-          {reached && loading && <SuggestedRoomsSkeleton />}
-
-          {showContent && (
+          {loading ? (
+            <>
+              <h2 id="suggested-rooms-title" className="sr-only">
+                Gợi ý chỗ ở cho chuyến đi
+              </h2>
+              <SuggestedRoomsSkeleton />
+            </>
+          ) : (
             <>
               <div className="max-w-xl text-left">
                 <h2
@@ -75,7 +73,7 @@ export default function SuggestedRoomsSection() {
                   className="m-0! text-3xl! font-semibold! tracking-tight lg:text-4xl!"
                 >
                   <span className="block overflow-hidden py-1">
-                    <Reveal as="span" animation="up" visible={showContent}>
+                    <Reveal as="span" animation="up">
                       Chọn một chỗ ở.
                     </Reveal>
                   </span>
@@ -84,7 +82,6 @@ export default function SuggestedRoomsSection() {
                     <Reveal
                       as="span"
                       animation="up"
-                      visible={showContent}
                       delay={0.2}
                       className="text-secondary"
                     >
@@ -93,12 +90,7 @@ export default function SuggestedRoomsSection() {
                   </span>
                 </h2>
 
-                <Reveal
-                  animation="up"
-                  visible={showContent}
-                  delay={0.5}
-                  className="mt-3"
-                >
+                <Reveal animation="up" delay={0.5} className="mt-3">
                   <p className="m-0! text-sm! leading-6! text-muted-foreground sm:text-base!">
                     Những gợi ý từ nhiều khu vực, cho một hành trình theo cách
                     của bạn.
@@ -106,12 +98,7 @@ export default function SuggestedRoomsSection() {
                 </Reveal>
               </div>
 
-              <Reveal
-                animation="up"
-                visible={showContent}
-                delay={0.35}
-                duration={0.7}
-              >
+              <Reveal animation="up" delay={0.35} duration={0.7}>
                 {error ? (
                   <div className="mt-8 rounded-2xl border border-border bg-card p-6">
                     <p role="alert" className="m-0! text-sm! text-destructive">

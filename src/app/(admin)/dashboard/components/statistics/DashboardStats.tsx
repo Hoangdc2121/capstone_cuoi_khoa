@@ -1,11 +1,14 @@
 import { BedDouble, CalendarCheck, Star, Users } from "lucide-react";
 
+import AppSkeleton from "@/components/common/AppSkeleton";
+
 import type getDashboardData from "../../server/getDashboardData";
 import type { Period } from "./DashboardPeriodFilter";
 
 type DashboardStatsProps = {
   stats: Awaited<ReturnType<typeof getDashboardData>>["stats"];
   period: Period;
+  ratingLoading?: boolean;
 };
 
 const checkInLabels: Record<Period, string> = {
@@ -24,7 +27,11 @@ function formatCount(value: number | null) {
   return value === null ? "—" : numberFormat.format(value);
 }
 
-export default function DashboardStats({ stats, period }: DashboardStatsProps) {
+export default function DashboardStats({
+  stats,
+  period,
+  ratingLoading = false,
+}: DashboardStatsProps) {
   const cards = [
     {
       id: "rooms",
@@ -84,7 +91,17 @@ export default function DashboardStats({ stats, period }: DashboardStatsProps) {
             </dt>
 
             <dd className="m-0 font-heading text-2xl leading-none font-semibold tabular-nums @min-[42rem]:text-3xl">
-              {value}
+              {id === "rating" && ratingLoading ? (
+                <>
+                  <span className="sr-only">Đang chờ tải điểm đánh giá…</span>
+
+                  <div aria-hidden="true">
+                    <AppSkeleton className="h-6 w-16 rounded-md bg-muted! @min-[42rem]:h-8" />
+                  </div>
+                </>
+              ) : (
+                value
+              )}
             </dd>
           </div>
         ))}

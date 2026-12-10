@@ -1,25 +1,21 @@
 "use client";
 
-import { useId } from "react";
+import { Collapse } from "antd";
 import { History, Search } from "lucide-react";
+import { useId } from "react";
 
 import AppButton from "@/components/common/AppButton";
-import useHeroSearch from "../../hooks/useHeroSearch";
-
-import DestinationPicker from "./destinations/DestinationPicker/DestinationPicker";
-import StayDatePicker from "./StayDatePicker/StayDatePicker";
-import GuestPicker from "./GuestPicker/GuestPicker";
-
 import {
   searchPanelClassName,
-  searchTriggerClassName,
   searchPopupClassName,
+  searchTriggerClassName,
 } from "@/features/stay-search/styles/search.styles";
-import { Collapse } from "antd";
+import { formatDate } from "@/lib/format-date";
 
-function formatDate(value: string) {
-  return value.split("-").reverse().join("/");
-}
+import useHeroSearch from "../../hooks/useHeroSearch";
+import DestinationPicker from "./destinations/DestinationPicker/DestinationPicker";
+import GuestPicker from "./GuestPicker/GuestPicker";
+import StayDatePicker from "./StayDatePicker/StayDatePicker";
 
 export default function HeroSearch() {
   const id = useId();
@@ -190,7 +186,7 @@ export default function HeroSearch() {
             type="text"
             htmlType="button"
             onClick={clearHistory}
-            className="absolute! end-3 top-1.5 z-10 h-11! rounded-lg! px-2! text-xs! text-muted-foreground! hover:text-destructive! focus-visible:outline-2 focus-visible:outline-ring"
+            className="absolute! end-3 top-1.5 z-10 h-11! rounded-lg! px-2! text-xs! text-muted-foreground! hover:text-destructive!"
           >
             Xóa lịch sử
           </AppButton>

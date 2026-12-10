@@ -1,13 +1,15 @@
 "use client";
+
 import { useRef, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-import { signInSchema } from "@/validations/auth.schema";
-import type { ApiError, ApiSuccess } from "@/lib/api-response";
-import { notifyError, notifySuccess } from "@/utils/notification";
-import type { SignInPayload } from "@/app/(auth)/types/auth.type";
-import { useAppDispatch } from "@/redux/hooks";
+
 import { setUser } from "@/app/(auth)/store/slices/authSlice";
+import type { SignInPayload } from "@/app/(auth)/types/auth.type";
 import type { UserRole } from "@/features/users/types/user.types";
+import type { ApiError, ApiSuccess } from "@/lib/api-response";
+import { useAppDispatch } from "@/redux/hooks";
+import { notifyError, notifySuccess } from "@/utils/notification";
+import { signInSchema } from "@/validations/auth.schema";
 
 type FieldErrors = Partial<Record<keyof SignInPayload, string>>;
 
@@ -15,6 +17,7 @@ type LoginResult =
   | ApiSuccess<{
       email: string;
       name?: string;
+      avatar?: string | null;
       role: UserRole | null;
     }>
   | ApiError;
@@ -72,7 +75,6 @@ export function useLoginForm() {
     setPending(true);
 
     try {
-      // Gọi Route Handler Next.js, không gọi AuthService từ trình duyệt.
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
@@ -107,6 +109,7 @@ export function useLoginForm() {
       setPending(false);
     }
   }
+
   return {
     email,
     setEmail,

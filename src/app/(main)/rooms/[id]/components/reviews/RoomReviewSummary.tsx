@@ -9,13 +9,27 @@ import { categories } from "@/features/rooms/data/roomReviewSummary";
 import type { RoomCommentType } from "@/features/rooms/types/comment.types";
 import getRoomReviewSummary from "@/features/rooms/utils/getRoomReviewSummary";
 
+import RoomReviewSummarySkeleton from "./skeletons/RoomReviewSummarySkeleton";
+
 type RoomReviewSummaryProps = {
   comments: RoomCommentType[];
+  loading?: boolean;
 };
 
 export default function RoomReviewSummary({
   comments,
+  loading = false,
 }: RoomReviewSummaryProps) {
+  return loading ? (
+    <RoomReviewSummarySkeleton />
+  ) : (
+    <RoomReviewSummaryContent comments={comments} />
+  );
+}
+
+function RoomReviewSummaryContent({
+  comments,
+}: Pick<RoomReviewSummaryProps, "comments">) {
   const scoreRef = useRef<HTMLDivElement>(null);
   const scoreVisible = useInView(scoreRef, { amount: 0.65, once: true });
   const reduceMotion = useReducedMotion();

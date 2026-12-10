@@ -1,4 +1,5 @@
-import { formatBookingDate } from "./formatBookingDate";
+import { formatDate } from "@/lib/format-date";
+
 import type { Booking } from "./types/recentBookings.types";
 
 type BookingDetailsProps = {
@@ -17,7 +18,7 @@ export default function BookingDetails({
           <dt className="text-muted-foreground">Ngày trả</dt>
           <dd className="m-0 tabular-nums">
             <time dateTime={booking.checkOut}>
-              {formatBookingDate(booking.checkOut)}
+              {formatDate(booking.checkOut)}
             </time>
           </dd>
         </div>

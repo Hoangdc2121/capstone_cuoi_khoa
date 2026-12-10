@@ -6,10 +6,13 @@ import { apiFetch, type ApiResponse } from "@/lib/api-fetch";
 import type { BookingPayload, BookingType } from "../types/booking.types";
 
 export const BookingService = {
-  getAll() {
+  getAll(token?: string) {
     return apiFetch<ApiResponse<BookingType[]>>(
       API_CONFIG.ENPOINTS.Booking.GET_ALL,
-      { method: "GET" },
+      {
+        method: "GET",
+        headers: token ? { token } : undefined,
+      },
     );
   },
 
@@ -27,36 +30,41 @@ export const BookingService = {
     );
   },
 
-  create(data: BookingPayload) {
+  create(data: BookingPayload, token?: string) {
     return apiFetch<ApiResponse<unknown>>(
       API_CONFIG.ENPOINTS.Booking.CREATE,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json-patch+json",
+          ...(token ? { token } : {}),
         },
         body: JSON.stringify({ ...data, id: 0 }),
       },
     );
   },
 
-  update(bookingId: number, data: BookingPayload) {
+  update(bookingId: number, data: BookingPayload, token?: string) {
     return apiFetch<ApiResponse<unknown>>(
       API_CONFIG.ENPOINTS.Booking.UPDATE(bookingId),
       {
         method: "PUT",
         headers: {
           "Content-Type": "application/json-patch+json",
+          ...(token ? { token } : {}),
         },
         body: JSON.stringify({ ...data, id: bookingId }),
       },
     );
   },
 
-  delete(bookingId: number) {
-    return apiFetch<ApiResponse<unknown>>(
+  delete(bookingId: number, token?: string) {
+    return apiFetch<ApiResponse<unknown> | undefined>(
       API_CONFIG.ENPOINTS.Booking.DELETE(bookingId),
-      { method: "DELETE" },
+      {
+        method: "DELETE",
+        headers: token ? { token } : undefined,
+      },
     );
   },
 };

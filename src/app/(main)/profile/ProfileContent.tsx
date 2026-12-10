@@ -1,11 +1,13 @@
-import Link from "next/link";
+import { Result } from "antd";
 
+import AppButton from "@/components/common/AppButton";
 import Container from "@/components/common/Container";
 
+import SignedInProfileContent from "./components/SignedInProfileContent";
 import ProfileHero from "./components/hero/ProfileHero";
 import ProfileInfoCard from "./components/info/ProfileInfoCard";
 import type { ProfilePageData, ProfileTab } from "./types/profile.types";
-import SignedInProfileContent from "./components/SignedInProfileContent";
+import { LogIn } from "lucide-react";
 
 export type { ProfileTab } from "./types/profile.types";
 
@@ -35,12 +37,28 @@ export default function ProfileContent({
         {data.isSignedIn ? (
           <SignedInProfileContent activeTab={activeTab} data={data} />
         ) : (
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center font-semibold text-accent-foreground!"
-          >
-            Đăng nhập để xem hồ sơ
-          </Link>
+          <Result
+            icon={
+              <span
+                aria-hidden="true"
+                className="inline-grid size-16 place-items-center rounded-full bg-accent text-accent-foreground"
+              >
+                <LogIn size={28} strokeWidth={1.75} />
+              </span>
+            }
+            title="Bạn chưa đăng nhập"
+            subTitle="Đăng nhập để xem hồ sơ và các phòng đã đặt."
+            className="rounded-2xl border border-border bg-card"
+            extra={
+              <AppButton
+                type="primary"
+                href="/login"
+                className="min-h-11! rounded-xl! px-6! font-semibold!"
+              >
+                Đăng nhập
+              </AppButton>
+            }
+          />
         )}
       </Container>
     </main>

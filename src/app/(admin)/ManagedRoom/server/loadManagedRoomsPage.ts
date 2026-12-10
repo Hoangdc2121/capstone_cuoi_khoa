@@ -32,6 +32,7 @@ function normalizeSearch(value: string) {
 
 async function loadRoomsPage(page: number, keyword: string) {
   try {
+    
     const response = await RoomService.getAll();
     const rooms = response?.content;
 

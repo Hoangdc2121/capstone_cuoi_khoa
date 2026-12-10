@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Empty } from "antd";
+import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
+import AppImagePlaceholder from "@/components/common/AppImagePlaceholder";
 import Reveal from "@/components/common/Reveal";
 import type { BookingType } from "@/features/booking/types/booking.types";
 import RoomAmenitiesCollapse from "@/features/rooms/components/RoomAmenitiesCollapse";
@@ -18,6 +19,28 @@ type TripCardProps = {
   onEdit?: (booking: BookingType) => void;
   onDelete?: (booking: BookingType) => void;
 };
+
+function TripCardImage({ src }: { src?: string }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className="aspect-video overflow-hidden bg-muted">
+      {src && !failed ? (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onError={() => setFailed(true)}
+          className="h-full w-full select-none object-cover transition-transform duration-500 group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
+        />
+      ) : (
+        <AppImagePlaceholder />
+      )}
+    </div>
+  );
+}
 
 export default function TripCard({
   booking,
@@ -44,29 +67,7 @@ export default function TripCard({
             aria-label={`Xem chỗ ở ${roomName}, đơn ${booking.id}`}
             className="group block text-card-foreground! no-underline! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           >
-            <div className="aspect-video overflow-hidden bg-muted">
-              {image ? (
-                <img
-                  src={image}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  className="h-full w-full select-none object-cover transition-transform duration-500 group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
-                />
-              ) : (
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={
-                    <span className="text-sm text-muted-foreground">
-                      Chưa có hình ảnh
-                    </span>
-                  }
-                  styles={{ image: { height: 28, marginBlockEnd: 8 } }}
-                  className="m-0! flex h-full flex-col items-center justify-center p-4"
-                />
-              )}
-            </div>
+            <TripCardImage key={image} src={image} />
 
             <div
               className={

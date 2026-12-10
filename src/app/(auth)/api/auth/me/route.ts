@@ -13,6 +13,8 @@ const profileResponseSchema = z.object({
     id: z.number().int().positive(),
     email: z.email(),
     name: z.unknown().optional(),
+    avatar: z.unknown().optional(),
+    role: z.enum(["ADMIN", "USER"]).nullish().catch(null),
   }),
 });
 
@@ -51,13 +53,16 @@ export async function GET() {
       );
     }
 
-    const { email, name } = result.data.content;
+    const { email, name, avatar, role } = result.data.content;
     const displayName = typeof name === "string" ? name.trim() : "";
+    const avatarUrl = typeof avatar === "string" ? avatar.trim() : "";
 
     return Ok(
       {
         email,
         ...(displayName ? { name: displayName } : {}),
+        avatar: avatarUrl || null,
+        role: role ?? null,
       },
       {
         headers: {

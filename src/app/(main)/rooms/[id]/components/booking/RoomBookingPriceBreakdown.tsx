@@ -1,7 +1,5 @@
-import {
-  formatPrice,
-  type RoomBookingPrice,
-} from "@/features/rooms/hooks/getRoomBookingPrice";
+import type { RoomBookingPrice } from "@/features/rooms/hooks/getRoomBookingPrice";
+import { formatMoney } from "@/lib/format-money";
 
 type RoomBookingPriceBreakdownProps = {
   price: number;
@@ -21,11 +19,11 @@ export default function RoomBookingPriceBreakdown({
         <div className="flex items-start justify-between gap-4">
           <dt className="text-muted-foreground">
             {hasDates
-              ? `${formatPrice(price)} USD × ${nights} đêm`
+              ? `${formatMoney(price, "USD")} × ${nights} đêm`
               : "Tiền phòng"}
           </dt>
           <dd className="m-0! shrink-0 font-medium">
-            {hasDates ? `${formatPrice(subtotal)} USD` : "—"}
+            {hasDates ? formatMoney(subtotal, "USD") : "—"}
           </dd>
         </div>
 
@@ -35,7 +33,7 @@ export default function RoomBookingPriceBreakdown({
             <span className="mt-0.5 block text-xs">Một lần mỗi kỳ lưu trú</span>
           </dt>
           <dd className="m-0! shrink-0 font-medium">
-            {hasDates ? `${formatPrice(cleaningFee)} USD` : "—"}
+            {hasDates ? formatMoney(cleaningFee, "USD") : "—"}
           </dd>
         </div>
 
@@ -45,7 +43,7 @@ export default function RoomBookingPriceBreakdown({
             <span className="mt-0.5 block text-xs">5% tiền phòng</span>
           </dt>
           <dd className="m-0! shrink-0 font-medium">
-            {hasDates ? `${formatPrice(serviceFee)} USD` : "—"}
+            {hasDates ? formatMoney(serviceFee, "USD") : "—"}
           </dd>
         </div>
 
@@ -58,7 +56,7 @@ export default function RoomBookingPriceBreakdown({
               </span>
             </dt>
             <dd className="m-0! shrink-0 font-semibold text-primary">
-              −{formatPrice(discount)} USD
+              {formatMoney(-discount, "USD")}
             </dd>
           </div>
         )}

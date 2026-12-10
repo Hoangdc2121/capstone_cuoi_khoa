@@ -1,20 +1,20 @@
-import { ApiFetchError } from "@/lib/api-fetch";
-import { Fail, Ok } from "@/lib/api-response";
+import { decodeJwt } from "jose";
+import { cookies } from "next/headers";
+
 import {
   createSessionToken,
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE,
 } from "@/app/(auth)/server/session";
 import { AuthService } from "@/app/(auth)/service/Auth.service";
-import { signInSchema } from "@/validations/auth.schema";
-import { decodeJwt } from "jose";
-import { cookies } from "next/headers";
 import { UserService } from "@/features/users/services/user.service";
+import { ApiFetchError } from "@/lib/api-fetch";
+import { Fail, Ok } from "@/lib/api-response";
+import { signInSchema } from "@/validations/auth.schema";
 
 export async function POST(request: Request) {
   try {
     const payload: unknown = await request.json();
-
     const result = signInSchema.safeParse(payload);
 
     if (!result.success) {
@@ -27,8 +27,6 @@ export async function POST(request: Request) {
     }
 
     const res = await AuthService.signIn(result.data);
-
-    // Phần kiểm tra token giữ nguyên.
     const token = res.content?.token;
     const user = res.content?.user;
 
@@ -48,7 +46,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Chỉ đọc thời hạn của token vừa nhận trực tiếp từ backend.
+    // Đọc thời hạn của token vừa nhận trực tiếp từ backend.
     let backendExpiration: number | undefined;
 
     try {
@@ -75,12 +73,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Chọn thời hạn sớm hơn: token backend hoặc 24 giờ.
+    // Dùng thời hạn sớm hơn giữa token backend và thời hạn phiên Next.js.
     const expiresAt = new Date(
       Math.min(backendExpiration, now + SESSION_MAX_AGE) * 1000,
     );
 
-    // Tạo phiên riêng của Next.js trước khi ghi cookie.
     const sessionToken = await createSessionToken(user.id, expiresAt);
 
     const cookieOptions = {
@@ -93,19 +90,18 @@ export async function POST(request: Request) {
 
     const cookieStore = await cookies();
 
-    // Token dùng để gọi backend Cybersoft.
     cookieStore.set("accessToken", token, cookieOptions);
-
-    // Phiên dùng để nhận diện người dùng ở Next.js.
     cookieStore.set(SESSION_COOKIE_NAME, sessionToken, cookieOptions);
 
     const profile = await UserService.getById(user.id).catch(() => null);
-    const name = profile?.name.trim();
+    const name = profile?.name?.trim();
+    const avatar = profile?.avatar?.trim() || null;
 
     return Ok(
       {
         email: user.email,
         ...(name ? { name } : {}),
+        avatar,
         role: profile?.role ?? null,
       },
       undefined,

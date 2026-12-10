@@ -7,15 +7,18 @@ import type { RoomType } from "@/features/rooms/types/room.types";
 
 import useManagedRooms from "../hooks/useManagedRooms";
 import ManagedRoomCard from "./ManagedRoomCard";
+import ManagedRoomToolbar from "./ManagedRoomToolbar";
 import type { RoomDestination } from "./room-editor/ManagedRoomDetailsFields";
 import ManagedRoomEditor from "./room-editor/ManagedRoomEditor";
-import ManagedRoomToolbar from "./ManagedRoomToolbar";
+import ManagedRoomGridSkeleton from "./skeleton/ManagedRoomGridSkeleton";
 
 type ManagedRoomGridProps = {
   rooms: readonly RoomType[];
-  total: number;
+  total: number | null;
   keyword?: string;
   destinations: readonly RoomDestination[];
+  loading?: boolean;
+  toolbarLoading?: boolean;
 };
 
 export default function ManagedRoomGrid({
@@ -23,6 +26,8 @@ export default function ManagedRoomGrid({
   total,
   keyword = "",
   destinations,
+  loading = false,
+  toolbarLoading = false,
 }: ManagedRoomGridProps) {
   const {
     form,
@@ -47,7 +52,8 @@ export default function ManagedRoomGrid({
       <ManagedRoomToolbar
         total={total}
         keyword={keyword}
-        addDisabled={pending !== null}
+        loading={toolbarLoading}
+        addDisabled={loading || pending !== null}
         onSearch={searchRooms}
         onAddRoom={() => openEditor({ mode: "create" })}
       />
@@ -58,7 +64,11 @@ export default function ManagedRoomGrid({
         </p>
       )}
 
-      {rooms.length > 0 ? (
+      {loading ? (
+        <div className="mt-6">
+          <ManagedRoomGridSkeleton />
+        </div>
+      ) : rooms.length > 0 ? (
         <ul className="m-0 mt-6 grid list-none grid-cols-1 items-start gap-x-6 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {rooms.map((room) => (
             <ManagedRoomCard

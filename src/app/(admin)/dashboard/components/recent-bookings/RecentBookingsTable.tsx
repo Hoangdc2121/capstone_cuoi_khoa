@@ -1,9 +1,11 @@
 import { ConfigProvider, Table, type TableProps } from "antd";
 import { ChevronRight } from "lucide-react";
 
+import AppButton from "@/components/common/AppButton";
+import { formatDate } from "@/lib/format-date";
+
 import BookingDetails from "./BookingDetails";
 import RoomThumbnail from "./RoomThumbnail";
-import { formatBookingDate } from "./formatBookingDate";
 import type {
   Booking,
   BookingPreviewProps,
@@ -47,7 +49,7 @@ const columns: TableProps<Booking>["columns"] = [
     width: 112,
     render: (date: string) => (
       <time dateTime={date} className="whitespace-nowrap tabular-nums">
-        {formatBookingDate(date)}
+        {formatDate(date)}
       </time>
     ),
   },
@@ -57,7 +59,7 @@ const columns: TableProps<Booking>["columns"] = [
     width: 112,
     render: (date: string) => (
       <time dateTime={date} className="whitespace-nowrap tabular-nums">
-        {formatBookingDate(date)}
+        {formatDate(date)}
       </time>
     ),
   },
@@ -106,12 +108,13 @@ export default function RecentBookingsTable({
               <BookingDetails booking={booking} />
             ),
             expandIcon: ({ expanded, onExpand, record }) => (
-              <button
-                type="button"
+              <AppButton
+                type="text"
+                htmlType="button"
                 aria-expanded={expanded}
                 aria-label={`${expanded ? "Thu gọn" : "Xem chi tiết"} đơn #${record.id}`}
                 onClick={(event) => onExpand(record, event)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium whitespace-nowrap text-accent-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                className="inline-flex! h-auto! items-center! gap-1! rounded-md! px-1.5! py-1! text-xs! font-medium whitespace-nowrap text-accent-foreground! hover:text-primary! focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {expanded ? "Thu gọn" : "Chi tiết"}
                 <ChevronRight
@@ -120,7 +123,7 @@ export default function RecentBookingsTable({
                     expanded ? "rotate-90" : ""
                   }`}
                 />
-              </button>
+              </AppButton>
             ),
           }}
         />

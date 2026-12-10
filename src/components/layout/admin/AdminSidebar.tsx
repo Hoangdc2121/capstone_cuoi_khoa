@@ -1,131 +1,20 @@
 "use client";
 
-import { ConfigProvider, Layout, Menu, type MenuProps } from "antd";
-import {
-  ArrowLeft,
-  BedDouble,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  LayoutDashboard,
-  LogIn,
-  Star,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Layout } from "antd";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { AnimatedThemeToggle } from "@/components/ui/animated-theme-toggle";
 import BrandLogo from "@/components/common/BrandLogo";
+import { AnimatedThemeToggle } from "@/components/ui/animated-theme-toggle";
 
-type AdminNavigationItem = {
-  key: string;
-  label: string;
-  icon: LucideIcon;
-  href?: string;
-};
+import AdminNavigation from "./AdminNavigation";
+import AdminSidebarAccount from "./AdminSidebarAccount";
 
-const navigation: AdminNavigationItem[] = [
-  {
-    key: "overview",
-    label: "Tổng quan",
-    icon: LayoutDashboard,
-    href: "/dashboard",
-  },
-  {
-    key: "rooms",
-    label: "Quản lý phòng",
-    icon: BedDouble,
-    href: "/ManagedRoom",
-  },
-  {
-    key: "bookings",
-    label: "Quản lý đặt phòng",
-    icon: CalendarDays,
-  },
-  {
-    key: "users",
-    label: "Quản lý người dùng",
-    icon: Users,
-  },
-  {
-    key: "reviews",
-    label: "Quản lý đánh giá",
-    icon: Star,
-  },
-];
-
-type AdminNavigationProps = {
-  expanded: boolean;
-  onNavigate?: () => void;
-};
+export { AdminNavigation };
 
 type AdminSidebarProps = {
   expanded: boolean;
   onToggle: () => void;
 };
-
-export function AdminNavigation({
-  expanded,
-  onNavigate,
-}: AdminNavigationProps) {
-  const pathname = usePathname();
-  const activeItem = navigation.find(({ href }) => href === pathname);
-
-  const items: MenuProps["items"] = navigation.map(
-    ({ key, label, icon: Icon, href }) => ({
-      key,
-      icon: <Icon className="size-4" aria-hidden="true" />,
-      title: label,
-      className: !href
-        ? "pointer-events-auto! hover:bg-muted! hover:text-foreground!"
-        : undefined,
-      label: href ? (
-        <Link
-          href={href}
-          aria-current={pathname === href ? "page" : undefined}
-          onClick={onNavigate}
-          className="text-inherit! no-underline!"
-        >
-          {label}
-        </Link>
-      ) : (
-        label
-      ),
-    }),
-  );
-
-  return (
-    <ConfigProvider
-      theme={{
-        components: {
-          Menu: {
-            collapsedWidth: 68,
-            itemBg: "transparent",
-            itemColor: "var(--foreground)",
-            itemHoverBg: "var(--muted)",
-            itemHoverColor: "var(--foreground)",
-            itemSelectedBg: "var(--accent)",
-            itemSelectedColor: "var(--accent-foreground)",
-            itemDisabledColor: "var(--muted-foreground)",
-            itemBorderRadius: 12,
-          },
-        },
-      }}
-    >
-      <nav aria-label="Điều hướng quản trị">
-        <Menu
-          mode="inline"
-          inlineCollapsed={!expanded}
-          selectedKeys={activeItem ? [activeItem.key] : []}
-          items={items}
-          className="border-0! bg-transparent! font-sans"
-        />
-      </nav>
-    </ConfigProvider>
-  );
-}
 
 export default function AdminSidebar({
   expanded,
@@ -181,25 +70,7 @@ export default function AdminSidebar({
           <AdminNavigation expanded={expanded} />
         </div>
 
-        <Link
-          href="/login"
-          aria-label="Đăng nhập"
-          title={expanded ? undefined : "Đăng nhập"}
-          className="mt-3 grid h-11 shrink-0 grid-cols-[68px_minmax(0,1fr)] items-center text-muted-foreground! no-underline! transition-colors hover:bg-muted hover:text-foreground! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-        >
-          <span className="grid place-items-center">
-            <LogIn aria-hidden="true" className="size-4" />
-          </span>
-
-          <span
-            aria-hidden="true"
-            className={`whitespace-nowrap text-sm transition-opacity duration-150 motion-reduce:transition-none ${
-              expanded ? "opacity-100 delay-75" : "opacity-0"
-            }`}
-          >
-            Đăng nhập
-          </span>
-        </Link>
+        <AdminSidebarAccount expanded={expanded} />
       </div>
     </Layout.Sider>
   );

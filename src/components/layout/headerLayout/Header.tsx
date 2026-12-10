@@ -1,24 +1,31 @@
 "use client";
 
+import { Avatar } from "antd";
 import { ChevronDown, UserRound } from "lucide-react";
 import Link from "next/link";
 
+import AppButton from "@/components/common/AppButton";
 import BrandLogo from "@/components/common/BrandLogo";
 import Container from "@/components/common/Container";
 import Reveal from "@/components/common/Reveal";
 import { AnimatedThemeToggle } from "@/components/ui/animated-theme-toggle";
 import { cn } from "@/lib/utils";
 
+import AccountDropdown from "../client/components/AccountDropdown";
 import useHeader from "../client/hooks/useHeader";
 import useHeaderAccount from "../client/hooks/useHeaderAccount";
 import { desktopNavigation } from "../client/navigation/navigation";
-import AppButton from "@/components/common/AppButton";
-import AccountDropdown from "../client/components/AccountDropdown";
 
 export default function Header() {
   const { solid, isActive, handleNavigation } = useHeader();
-  const { authenticated, checking, accountHref, accountLabel, accountEmail } =
-    useHeaderAccount();
+  const {
+    authenticated,
+    checking,
+    accountHref,
+    accountLabel,
+    accountEmail,
+    accountAvatar,
+  } = useHeaderAccount();
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -51,8 +58,8 @@ export default function Header() {
                     "animated-underline whitespace-nowrap py-1 text-sm font-medium no-underline! transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                     solid
                       ? active
-                        ? "text-accent-foreground!"
-                        : "text-foreground! hover:text-accent-foreground!"
+                        ? "text-[#e9a8b8]!"
+                        : "text-foreground! hover:text-[#e9a8b8]!"
                       : active
                         ? "text-primary!"
                         : "text-primary-foreground! hover:text-primary!",
@@ -118,10 +125,12 @@ export default function Header() {
                         aria-haspopup="menu"
                         className="group h-auto! min-h-11! max-w-64 gap-2.5! rounded-full! border-0! bg-primary-hover! px-4! py-2! text-primary-foreground! transition-colors hover:bg-primary-active! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
-                        <UserRound
-                          size={18}
-                          aria-hidden="true"
-                          className="shrink-0"
+                        <Avatar
+                          size={32}
+                          src={accountAvatar}
+                          alt=""
+                          icon={<UserRound size={16} aria-hidden="true" />}
+                          className="shrink-0 bg-primary-foreground/15! text-primary-foreground!"
                         />
 
                         <span className="flex min-w-0 flex-col items-start text-left">

@@ -9,10 +9,10 @@ import AppDatePicker, {
 } from "@/components/common/AppDatePicker";
 import useRoomAvailability from "@/features/booking/hooks/useRoomAvailability";
 import useRoomBooking from "@/features/booking/hooks/useRoomBooking";
-import getRoomBookingPrice, {
-  formatPrice,
-} from "@/features/rooms/hooks/getRoomBookingPrice";
+import getRoomBookingPrice from "@/features/rooms/hooks/getRoomBookingPrice";
+import { formatMoney } from "@/lib/format-money";
 
+import RoomBookingCardSkeleton from "./RoomBookingCardSkeleton";
 import RoomBookingConfirmModal from "./RoomBookingConfirmModal";
 import RoomBookingSummary from "./RoomBookingSummary";
 
@@ -62,6 +62,11 @@ export default function RoomBookingCard({
   } = useRoomBooking({ roomId, maxGuests, dates, guests, hasDates });
 
   const { bookedRanges, availabilityError } = useRoomAvailability(roomId);
+  const availabilityLoading = bookedRanges === undefined && !availabilityError;
+
+  if (availabilityLoading) {
+    return <RoomBookingCardSkeleton datePickerRef={datePickerRef} />;
+  }
 
   const guestOptions = Array.from({ length: maxGuests }, (_, index) => {
     const count = index + 1;
@@ -81,9 +86,8 @@ export default function RoomBookingCard({
         <div className="min-w-0 p-4 sm:p-6">
           <p className="m-0! flex flex-wrap items-baseline gap-x-1.5 text-sm! text-muted-foreground!">
             <span className="font-heading text-2xl font-semibold tabular-nums text-card-foreground">
-              {formatPrice(price)}
+              {formatMoney(price, "USD")}
             </span>
-            <span className="font-medium text-card-foreground">USD</span>
             <span>/ đêm</span>
           </p>
 

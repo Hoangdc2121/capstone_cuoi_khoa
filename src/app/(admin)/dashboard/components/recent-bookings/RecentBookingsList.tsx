@@ -1,9 +1,10 @@
 import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 
+import { formatDate } from "@/lib/format-date";
+
 import BookingDetails from "./BookingDetails";
 import RoomThumbnail from "./RoomThumbnail";
-import { formatBookingDate } from "./formatBookingDate";
 import type { BookingPreviewProps } from "./types/recentBookings.types";
 
 export default function RecentBookingsList({
@@ -48,7 +49,7 @@ export default function RecentBookingsList({
                 <span className="mt-1 text-xs font-medium text-accent-foreground">
                   Nhận phòng{" "}
                   <time dateTime={booking.checkIn} className="tabular-nums">
-                    {formatBookingDate(booking.checkIn)}
+                    {formatDate(booking.checkIn)}
                   </time>
                 </span>
               </span>

@@ -1,15 +1,14 @@
-import { ChevronDown } from "lucide-react";
+import { Collapse, Empty } from "antd";
 
 import AppButton from "@/components/common/AppButton";
-import { formatPrice } from "@/features/rooms/hooks/getRoomBookingPrice";
-import type getRoomBookingPrice from "@/features/rooms/hooks/getRoomBookingPrice";
+import type { RoomBookingPrice } from "@/features/rooms/hooks/getRoomBookingPrice";
+import { formatMoney } from "@/lib/format-money";
 
 import RoomBookingPriceBreakdown from "./RoomBookingPriceBreakdown";
-import { Collapse, Empty } from "antd";
 
 type RoomBookingSummaryProps = {
   price: number;
-  pricing: ReturnType<typeof getRoomBookingPrice>;
+  pricing: RoomBookingPrice;
   canBook: boolean;
   submitting: boolean;
   onBook: () => void;
@@ -46,8 +45,7 @@ export default function RoomBookingSummary({
             <>
               <span className="text-sm font-semibold">Tổng tiền dự kiến</span>
               <span className="font-heading text-xl font-semibold tabular-nums sm:text-2xl">
-                {formatPrice(pricing.total)}{" "}
-                <span className="text-sm font-medium">USD</span>
+                {formatMoney(pricing.total, "USD")}
               </span>
             </>
           ) : (

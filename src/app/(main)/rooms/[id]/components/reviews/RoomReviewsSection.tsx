@@ -2,9 +2,12 @@
 
 import AppButton from "@/components/common/AppButton";
 import type useRoomReviewsSection from "@/features/rooms/hooks/useRoomReviewsSection";
-import RoomReviews from "./RoomReviews";
-import RoomReviewSummary from "./RoomReviewSummary";
+
 import RoomHostCard from "../host/RoomHostCard";
+import RoomReviewFormSkeleton from "./skeletons/RoomReviewFormSkeleton";
+import RoomReviews from "./RoomReviews";
+import RoomReviewsListSkeleton from "./skeletons/RoomReviewsListSkeleton";
+import RoomReviewSummary from "./RoomReviewSummary";
 
 type RoomReviewsSectionProps = {
   description?: string | null;
@@ -26,7 +29,8 @@ export default function RoomReviewsSection({
     handleSubmitReview,
   } = reviews;
 
-  // Giữ phần return hiện tại ở đây, kể cả div có ref={ref}.
+  const summaryLoading = !error && (loading || !showReviews);
+  const showSummary = summaryLoading || showReviews;
 
   return (
     <>
@@ -46,34 +50,20 @@ export default function RoomReviewsSection({
           </div>
         )}
 
+        {showSummary && (
+          <RoomReviewSummary comments={comments} loading={summaryLoading} />
+        )}
+
         {showReviews ? (
+          <RoomReviews
+            comments={sortedComments}
+            onSubmitReview={handleSubmitReview}
+          />
+        ) : summaryLoading ? (
           <>
-            {loading && (
-              <p
-                role="status"
-                className="mb-0! mt-4! text-sm! text-muted-foreground!"
-              >
-                Đang cập nhật bình luận…
-              </p>
-            )}
-
-            <RoomReviewSummary comments={comments} />
-
-            <RoomReviews
-              comments={sortedComments}
-              onSubmitReview={handleSubmitReview}
-            />
+            <RoomReviewsListSkeleton />
+            <RoomReviewFormSkeleton />
           </>
-        ) : !error ? (
-          <div
-            role="status"
-            aria-busy={loading}
-            className="py-12 text-center text-sm text-muted-foreground"
-          >
-            {loading
-              ? "Đang tải bình luận và đánh giá…"
-              : "Bình luận và đánh giá"}
-          </div>
         ) : null}
       </div>
 

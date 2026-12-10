@@ -7,10 +7,18 @@ import {
   sessionCheckFailed,
   setUser,
 } from "@/app/(auth)/store/slices/authSlice";
+import type { UserRole } from "@/features/users/types/user.types";
 import type { ApiError, ApiSuccess } from "@/lib/api-response";
 import { useAppStore } from "@/redux/hooks";
 
-type SessionResult = ApiSuccess<{ email: string; name?: string }> | ApiError;
+type SessionResult =
+  | ApiSuccess<{
+      email: string;
+      name?: string;
+      avatar?: string | null;
+      role?: UserRole | null;
+    }>
+  | ApiError;
 
 export default function AuthInitializer() {
   const store = useAppStore();
@@ -61,13 +69,16 @@ export default function AuthInitializer() {
           throw new Error("Phản hồi phiên không hợp lệ.");
         }
 
-        const { email, name } = body.data;
+        const { email, name, avatar, role } = body.data;
         const displayName = typeof name === "string" ? name.trim() : "";
+        const avatarUrl = typeof avatar === "string" ? avatar.trim() : "";
 
         store.dispatch(
           setUser({
             email,
             ...(displayName ? { name: displayName } : {}),
+            avatar: avatarUrl || null,
+            role: role ?? null,
           }),
         );
       } catch {

@@ -1,14 +1,24 @@
 "use client";
 
-import { mobileCollageTiles } from "@/app/(main)/rooms/[id]/components/images/data/roomDetailImageData";
-import { Empty, Image } from "antd";
+import { Image } from "antd";
 import { Images } from "lucide-react";
+import { useCallback, useState } from "react";
+
+import { mobileCollageTiles } from "@/app/(main)/rooms/[id]/components/images/data/roomDetailImageData";
+import AppImagePlaceholder from "@/components/common/AppImagePlaceholder";
+
 import useRoomDetailImage from "./hooks/useRoomDetailImage";
+import RoomDetailImageSkeleton from "./RoomDetailImageSkeleton";
 
 type RoomDetailImageProps = {
   image: string;
   name: string;
   images?: readonly string[];
+};
+
+type CoverResult = {
+  src: string;
+  loaded: boolean;
 };
 
 export default function RoomDetailImage({
@@ -20,14 +30,39 @@ export default function RoomDetailImage({
     image,
     images,
   );
+  const [coverResult, setCoverResult] = useState<CoverResult | null>(null);
+
   const coverImage = galleryImages[0];
+  const currentCover = coverResult?.src === coverImage ? coverResult : null;
+  const coverLoading = Boolean(coverImage) && currentCover === null;
+  const coverFailed = currentCover?.loaded === false;
+
+  const checkCachedCover = useCallback(
+    (element: HTMLImageElement | null) => {
+      if (coverImage && element?.complete) {
+        setCoverResult({
+          src: coverImage,
+          loaded: element.naturalWidth > 0,
+        });
+      }
+    },
+    [coverImage],
+  );
+
   return (
-    <div className="relative isolate h-105 w-full overflow-hidden rounded-b-2xl bg-background sm:h-115 lg:h-auto lg:rounded-none">
-      {coverImage ? (
+    <div
+      className={`relative isolate h-105 w-full overflow-hidden rounded-b-2xl bg-background sm:h-115 lg:h-auto lg:rounded-none ${
+        coverLoading || coverFailed || !coverImage ? "lg:min-h-72" : ""
+      }`}
+    >
+      {coverLoading && <RoomDetailImageSkeleton />}
+
+      {coverImage && !coverFailed ? (
         <>
           <div
             role="img"
             aria-label={`Ảnh chỗ ở ${name}`}
+            aria-hidden={coverLoading || undefined}
             className="absolute inset-0 grid grid-cols-2 grid-rows-4 gap-0.5 bg-background sm:hidden"
           >
             {mobileCollageTiles.map(({ viewBox, className }) => (
@@ -49,12 +84,18 @@ export default function RoomDetailImage({
           </div>
 
           <img
+            key={coverImage}
+            ref={checkCachedCover}
             src={coverImage}
             alt={name}
+            aria-hidden={coverLoading || undefined}
             decoding="async"
             draggable={false}
+            onLoad={() => setCoverResult({ src: coverImage, loaded: true })}
+            onError={() => setCoverResult({ src: coverImage, loaded: false })}
             className="hidden h-auto w-full select-none sm:block max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover"
           />
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-background lg:h-24"
@@ -68,7 +109,7 @@ export default function RoomDetailImage({
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="absolute bottom-5 right-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background/95 px-4 text-sm font-semibold text-foreground shadow-lg transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:bottom-8 sm:right-8"
+            className="absolute bottom-5 right-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background/95 px-4 text-sm font-semibold text-foreground shadow-lg transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:bottom-8 sm:right-8"
           >
             <Images size={18} aria-hidden="true" />
             {galleryImages.length > 1
@@ -103,16 +144,7 @@ export default function RoomDetailImage({
           />
         </>
       ) : (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description={
-            <span className="text-sm text-muted-foreground">
-              Chưa có hình ảnh
-            </span>
-          }
-          styles={{ image: { height: 32, marginBlockEnd: 8 } }}
-          className="m-0! flex h-full flex-col items-center justify-center p-6"
-        />
+        <AppImagePlaceholder className="absolute inset-0" />
       )}
     </div>
   );

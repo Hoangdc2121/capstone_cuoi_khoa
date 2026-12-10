@@ -1,12 +1,20 @@
 "use client";
 
+import { Empty } from "antd";
+
 import AppButton from "@/components/common/AppButton";
 import Container from "@/components/common/Container";
 import useRoomDetail from "@/features/rooms/hooks/useRoomDetail";
 
 import RoomDetailBody from "./components/RoomDetailBody";
+import RoomBookingCardSkeleton from "./components/booking/RoomBookingCardSkeleton";
 import RoomDetailImage from "./components/images/RoomDetailImage";
-import { Empty } from "antd";
+import RoomDetailImageSkeleton from "./components/images/RoomDetailImageSkeleton";
+import RoomOverviewSkeleton from "./components/overview/RoomOverviewSkeleton";
+import RoomReviewsListSkeleton from "./components/reviews/skeletons/RoomReviewsListSkeleton";
+import RoomReviewSummarySkeleton from "./components/reviews/skeletons/RoomReviewSummarySkeleton";
+import RoomReviewFormSkeleton from "./components/reviews/skeletons/RoomReviewFormSkeleton";
+import RoomHostCardSkeleton from "./components/host/RoomHostCardSkeleton";
 
 type RoomDetailContentProps = {
   roomId: number;
@@ -18,37 +26,36 @@ export default function RoomDetailContent({ roomId }: RoomDetailContentProps) {
 
   return (
     <div className="w-full min-w-0 overflow-x-clip">
-      {heroRoom && (
+      {loading ? (
+        <div className="relative isolate h-105 w-full overflow-hidden rounded-b-2xl bg-background sm:h-115 lg:h-72 lg:rounded-none">
+          <RoomDetailImageSkeleton />
+        </div>
+      ) : heroRoom ? (
         <div className="relative">
           <RoomDetailImage image={heroRoom.hinhAnh} name={heroRoom.tenPhong} />
         </div>
-      )}
+      ) : null}
 
       <Container>
         <div
           className={
-            heroRoom ? "pb-12 sm:pb-16" : "pb-12 pt-28 sm:pb-16 sm:pt-32"
+            heroRoom || loading
+              ? "pb-12 sm:pb-16"
+              : "pb-12 pt-28 sm:pb-16 sm:pt-32"
           }
         >
           {loading ? (
-            <div role="status" aria-busy="true" className="mt-6">
-              <span className="sr-only">Đang tải chi tiết phòng…</span>
+            <div className="pt-6">
+              <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] xl:items-start xl:gap-10">
+                <RoomOverviewSkeleton />
+                <RoomBookingCardSkeleton />
+              </div>
 
-              <div
-                aria-hidden="true"
-                className="animate-pulse motion-reduce:animate-none"
-              >
-                <div className="aspect-video rounded-3xl bg-muted" />
-
-                <div className="mt-8 h-8 w-3/4 rounded-lg bg-muted" />
-
-                <div className="mt-4 h-5 w-1/2 rounded bg-muted" />
-
-                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {Array.from({ length: 4 }, (_, index) => (
-                    <div key={index} className="h-20 rounded-2xl bg-muted" />
-                  ))}
-                </div>
+              <div className="mx-auto w-full max-w-6xl">
+                <RoomReviewSummarySkeleton />
+                <RoomReviewsListSkeleton />
+                <RoomReviewFormSkeleton />
+                <RoomHostCardSkeleton />
               </div>
             </div>
           ) : error ? (

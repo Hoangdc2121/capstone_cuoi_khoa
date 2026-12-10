@@ -1,60 +1,52 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 type HeroBackgroundProps = {
   onReveal: () => void;
 };
 
 export default function HeroBackground({ onReveal }: HeroBackgroundProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const revealed = useRef(false);
 
-  function revealContent() {
+  const revealContent = useCallback(() => {
     if (revealed.current) return;
 
     revealed.current = true;
     onReveal();
-  }
+  }, [onReveal]);
 
   useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      if (revealed.current) return;
+    const video = videoRef.current;
 
-      revealed.current = true;
-      onReveal();
-    }, 4000);
+    if (video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      revealContent();
+      return;
+    }
+
+    const timeoutId = window.setTimeout(revealContent, 3000);
 
     return () => window.clearTimeout(timeoutId);
-  }, [onReveal]);
+  }, [revealContent]);
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-muted"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-neutral-950"
     >
       <video
+        ref={videoRef}
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
-        poster="/video/hero_bg.mp4"
+        poster="/video/hero-poster.jpg"
         tabIndex={-1}
-        onTimeUpdate={(event) => {
-          if (event.currentTarget.currentTime >= 3) {
-            revealContent();
-          }
-        }}
-        onLoadedMetadata={(event) => {
-          // Video ngắn hơn 3 giây vẫn hiển thị được nội dung.
-          const video = event.currentTarget;
-
-          if (video.duration > 0 && video.duration <= 3) {
-            revealContent();
-          }
-        }}
+        onLoadedData={revealContent}
         onError={revealContent}
-        className="absolute inset-0 block h-full w-full object-cover object-center"
+        className="absolute inset-0 block size-full object-cover object-center"
       >
         <source
           src="/video/hero_bg.mp4"
@@ -63,8 +55,7 @@ export default function HeroBackground({ onReveal }: HeroBackgroundProps) {
         />
       </video>
 
-      {/* Lớp phủ dùng màu foreground tối của light mode. */}
-      <div aria-hidden="true" className="hero-background-overlay" />
+      <div className="hero-background-overlay" />
     </div>
   );
 }
