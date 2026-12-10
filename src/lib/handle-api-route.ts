@@ -18,6 +18,24 @@ export async function handleApiRoute(
   try {
     return await handler();
   } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+
+    console.error("[API_ROUTE_ERROR]", {
+      routeErrorCode: errorCode,
+      hasBaseUrl: Boolean(process.env.NEXT_PUBLIC_API),
+      hasToken: Boolean(process.env.TOKEN_CYBERSOFT),
+      upstreamStatus:
+        error instanceof ApiFetchError ? error.status : undefined,
+      message:
+        error instanceof ApiFetchError
+          ? "Lỗi phản hồi từ API"
+          : error instanceof Error
+            ? error.message
+            : "Lỗi không xác định",
+      causeCode:
+        cause instanceof Error && "code" in cause ? cause.code : undefined,
+    });
+
     if (error instanceof ApiFetchError) {
       if (!forwardUpstreamError) {
         return Fail(errorCode, error.message, error.status);
