@@ -1,13 +1,21 @@
+import { DEFAULT_CIPHERS } from "node:tls";
+import { Agent } from "undici";
+
 import { API_CONFIG } from "@/config/api.config";
 
-// <T> là kiểu dữ liệu của dữ liệu trả về khi API thành công, có thể là bất kỳ kiểu nào
+const cybersoftAgent = new Agent({
+  connect: {
+    // Loại cipher DHE để tránh tham số DH yếu từ máy chủ.
+    ciphers: `${DEFAULT_CIPHERS}:!kDHE`,
+  },
+});
+
 export type ApiResponse<T> = {
   content: T;
   message: string;
   statusCode: number;
 };
 
-// Giữ mã HTTP và nội dung lỗi để Route Handler xử lý.
 export class ApiFetchError extends Error {
   constructor(
     message: string,
@@ -26,10 +34,9 @@ export async function apiFetch<T>(
   const baseURL = API_CONFIG.BASE_URL;
 
   if (!baseURL) {
-    throw new Error("Chưa cấu hình NEXT_PUBLIC_API trong .env.local");
+    throw new Error("Chưa cấu hình NEXT_PUBLIC_API trong biến môi trường.");
   }
 
-  // Nối URL, tránh thừa hoặc thiếu dấu "/".
   const url = `${baseURL.replace(/\/+$/, "")}/${endpoint.replace(/^\/+/, "")}`;
 
   const headers = new Headers(options.headers);
@@ -38,21 +45,24 @@ export async function apiFetch<T>(
   const tokenCybersoft = process.env.TOKEN_CYBERSOFT;
 
   if (!tokenCybersoft) {
-    throw new Error("Chưa cấu hình TOKEN_CYBERSOFT trong .env.local");
+    throw new Error("Chưa cấu hình TOKEN_CYBERSOFT trong biến môi trường.");
   }
 
   headers.set("tokenCybersoft", tokenCybersoft);
-  // Không tự đặt Content-Type khi gửi FormData.
+
+  // Để fetch tự đặt Content-Type và boundary khi gửi FormData.
   if (typeof options.body === "string" && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(url, {
+  const fetchOptions: RequestInit & { dispatcher: Agent } = {
     ...options,
     cache: options.cache ?? "no-store",
     headers,
-  });
+    dispatcher: cybersoftAgent,
+  };
 
+  const response = await fetch(url, fetchOptions);
   const text = await response.text();
 
   let data: unknown = undefined;
