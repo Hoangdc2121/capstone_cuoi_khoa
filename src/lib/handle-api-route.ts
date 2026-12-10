@@ -18,25 +18,6 @@ export async function handleApiRoute(
   try {
     return await handler();
   } catch (error) {
-    if (errorCode === "DESTINATIONS_FETCH_FAILED") {
-      const cause = error instanceof Error ? error.cause : undefined;
-      const networkCode =
-        typeof cause === "object" &&
-        cause !== null &&
-        "code" in cause &&
-        typeof cause.code === "string"
-          ? cause.code
-          : undefined;
-
-      console.error("[destinations] Lỗi tải địa điểm", {
-        errorName: error instanceof Error ? error.name : typeof error,
-        hasApiUrl: Boolean(process.env.NEXT_PUBLIC_API?.trim()),
-        hasCybersoftToken: Boolean(process.env.TOKEN_CYBERSOFT?.trim()),
-        upstreamStatus: error instanceof ApiFetchError ? error.status : undefined,
-        networkCode,
-      });
-    }
-
     if (error instanceof ApiFetchError) {
       if (!forwardUpstreamError) {
         return Fail(errorCode, error.message, error.status);
