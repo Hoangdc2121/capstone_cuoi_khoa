@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { Modal } from "antd";
-import { roomPolicies } from "@/features/rooms/data/roomPolicies";
+import { ChevronRight } from "lucide-react";
+import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
-import { ChevronRight } from "lucide-react";
+import { roomPolicies } from "@/features/rooms/data/roomPolicies";
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 
 export default function RoomThingsToKnow() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -13,6 +14,9 @@ export default function RoomThingsToKnow() {
   const selectedPolicy = roomPolicies.find(
     (policy) => policy.id === selectedId,
   );
+  const policyOpen = Boolean(selectedPolicy);
+
+  useMobileModalScrollLock(policyOpen);
 
   return (
     <section
@@ -75,7 +79,8 @@ export default function RoomThingsToKnow() {
       </div>
 
       <Modal
-        open={Boolean(selectedPolicy)}
+        open={policyOpen}
+        wrapClassName="overscroll-y-contain"
         onCancel={() => setSelectedId(null)}
         centered
         width={600}
@@ -98,7 +103,7 @@ export default function RoomThingsToKnow() {
           )
         }
       >
-        <ul className="m-0! mt-5! max-h-[60dvh] list-none divide-y divide-border overflow-y-auto p-0!">
+        <ul className="m-0! mt-5! max-h-[60dvh] list-none divide-y divide-border overflow-y-auto overscroll-y-contain p-0!">
           {selectedPolicy?.details.map((text) => (
             <li
               key={text}

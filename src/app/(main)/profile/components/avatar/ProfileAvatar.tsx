@@ -1,12 +1,9 @@
 "use client";
 
-import { Dropdown, Modal, type MenuProps } from "antd";
-import {
-  Camera,
-  Image as ImageIcon,
-  LoaderCircle,
-  UserRound,
-} from "lucide-react";
+import { Dropdown, Modal } from "antd";
+import { Camera, LoaderCircle, UserRound } from "lucide-react";
+
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 
 import useProfileAvatar from "./hooks/useProfileAvatar";
 import { createProfileAvatarMenu } from "./profileAvatarMenu";
@@ -30,6 +27,8 @@ export default function ProfileAvatar({ avatar, name }: ProfileAvatarProps) {
     closeAvatarViewer,
     handleFileChange,
   } = useProfileAvatar(avatar);
+
+  useMobileModalScrollLock(viewingAvatar);
 
   const avatarMenu = createProfileAvatarMenu(
     Boolean(imageSrc),
@@ -92,6 +91,7 @@ export default function ProfileAvatar({ avatar, name }: ProfileAvatarProps) {
 
       <Modal
         open={viewingAvatar}
+        wrapClassName="overscroll-y-contain"
         onCancel={closeAvatarViewer}
         title="Ảnh đại diện"
         footer={null}

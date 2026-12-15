@@ -3,6 +3,7 @@
 import { Empty, Modal } from "antd";
 
 import type { RoomCommentType } from "@/features/rooms/types/comment.types";
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 
 import RoomReviewItem from "./RoomReviewItem";
 
@@ -17,9 +18,12 @@ export default function RoomReviewsModal({
   comments,
   onClose,
 }: RoomReviewsModalProps) {
+  useMobileModalScrollLock(open);
+
   return (
     <Modal
       open={open}
+      wrapClassName="overscroll-y-contain"
       onCancel={onClose}
       centered
       width={720}

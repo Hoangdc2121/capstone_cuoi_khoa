@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Modal } from "antd";
 import { MapPin } from "lucide-react";
+import { useState } from "react";
 
 import AppSkeleton from "@/components/common/AppSkeleton";
 import {
@@ -10,6 +10,7 @@ import {
   VIETNAM_MAP_BOUNDS,
 } from "@/config/destination-map.config";
 import type { DestinationType } from "@/features/destinations/types/destination.types";
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 
 type ExploreMapModalProps = {
   open: boolean;
@@ -52,6 +53,8 @@ export default function ExploreMapModal({
   onOpenChange,
   destination,
 }: ExploreMapModalProps) {
+  useMobileModalScrollLock(open);
+
   const locationLabel = destination
     ? `${destination.tenViTri}, ${destination.tinhThanh}`
     : "Việt Nam";
@@ -70,6 +73,7 @@ export default function ExploreMapModal({
   return (
     <Modal
       open={open}
+      wrapClassName="overscroll-y-contain"
       onCancel={() => onOpenChange(false)}
       centered
       width={1000}

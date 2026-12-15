@@ -2,6 +2,8 @@
 
 import { Alert, Drawer } from "antd";
 
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
+
 import type { AdminBookingRow } from "../../types/adminBooking.types";
 import AdminBookingDetailsFooter from "./AdminBookingDetailsFooter";
 import AdminBookingDetailsSummary from "./AdminBookingDetailsSummary";
@@ -27,12 +29,16 @@ export default function AdminBookingDetailsDrawer({
   onEdit,
   onDelete,
 }: AdminBookingDetailsDrawerProps) {
+  const open = Boolean(booking);
+
+  useMobileModalScrollLock(open);
+
   return (
     <Drawer
       title={booking ? `Đơn đặt phòng #${booking.id}` : "Chi tiết đặt phòng"}
       placement="right"
       size="min(100vw, 440px)"
-      open={Boolean(booking)}
+      open={open}
       onClose={onClose}
       classNames={{
         section: "bg-card! font-sans! text-card-foreground!",

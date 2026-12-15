@@ -4,6 +4,7 @@ import { Modal } from "antd";
 
 import AppButton from "@/components/common/AppButton";
 import type { RoomBookingConfirmModalProps } from "@/features/booking/types/booking.types";
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 import { formatDate } from "@/lib/format-date";
 import { formatMoney } from "@/lib/format-money";
 
@@ -20,9 +21,12 @@ export default function RoomBookingConfirmModal({
   onClose,
   onConfirm,
 }: RoomBookingConfirmModalProps) {
+  useMobileModalScrollLock(open);
+
   return (
     <Modal
       open={open}
+      wrapClassName="overscroll-y-contain"
       title="Xác nhận đặt phòng"
       centered
       width={480}

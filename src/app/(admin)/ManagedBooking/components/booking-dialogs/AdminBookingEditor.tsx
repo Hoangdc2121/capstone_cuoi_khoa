@@ -3,6 +3,7 @@
 import { Alert, Form, Modal, Select } from "antd";
 
 import AppButton from "@/components/common/AppButton";
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 
 import useAdminBookingEditor, {
   type BookingFormValues,
@@ -36,6 +37,8 @@ export default function AdminBookingEditor({
   onClose,
   onSave,
 }: AdminBookingEditorProps) {
+  useMobileModalScrollLock(true);
+
   const {
     form,
     roomId,
@@ -55,6 +58,7 @@ export default function AdminBookingEditor({
   return (
     <Modal
       open
+      wrapClassName="overscroll-y-contain"
       title={booking ? `Sửa đơn #${booking.id}` : "Thêm đơn đặt phòng"}
       width={900}
       className="top-2! max-w-[calc(100vw-1rem)]! pb-0! sm:top-6! sm:max-w-[calc(100vw-3rem)]!"

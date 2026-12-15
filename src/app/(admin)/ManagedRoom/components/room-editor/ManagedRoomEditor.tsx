@@ -4,6 +4,7 @@ import { Form, Modal, type FormInstance } from "antd";
 
 import AppButton from "@/components/common/AppButton";
 import type { RoomType } from "@/features/rooms/types/room.types";
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 
 import ManagedRoomAmenitiesField from "./ManagedRoomAmenitiesField";
 import ManagedRoomDetailsFields, {
@@ -60,9 +61,12 @@ export default function ManagedRoomEditor({
   onImageChange,
   onErrorChange,
 }: ManagedRoomEditorProps) {
+  useMobileModalScrollLock(open);
+
   return (
     <Modal
       open={open}
+      wrapClassName="overscroll-y-contain"
       centered
       width={720}
       title={

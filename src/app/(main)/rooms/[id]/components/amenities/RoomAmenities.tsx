@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
 import { Modal } from "antd";
+import { useId, useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import type { RoomType } from "@/features/rooms/types/room.types";
 import getRoomAmenities from "@/features/rooms/utils/getRoomAmenities";
+import useMobileModalScrollLock from "@/hooks/useMobileModalScrollLock";
 
 type RoomAmenitiesProps = {
   room: RoomType;
@@ -14,6 +15,8 @@ type RoomAmenitiesProps = {
 export default function RoomAmenities({ room }: RoomAmenitiesProps) {
   const titleId = useId();
   const [amenitiesOpen, setAmenitiesOpen] = useState(false);
+
+  useMobileModalScrollLock(amenitiesOpen);
 
   const { groups, allAmenities, previewAmenities } = getRoomAmenities(room);
 
@@ -54,16 +57,16 @@ export default function RoomAmenities({ room }: RoomAmenitiesProps) {
         Hiển thị tất cả {allAmenities.length} tiện nghi
       </AppButton>
 
-      {/* Danh sách đầy đủ theo nhóm, không có thanh tìm kiếm. */}
       <Modal
         open={amenitiesOpen}
+        wrapClassName="overscroll-y-contain"
         onCancel={() => setAmenitiesOpen(false)}
         centered
         width={640}
         footer={null}
         title="Nơi này có những gì cho bạn"
       >
-        <div className="mt-4 max-h-[65dvh] overflow-y-auto pr-3">
+        <div className="mt-4 max-h-[65dvh] overflow-y-auto overscroll-y-contain pr-3">
           {groups.map((group) => (
             <section
               key={group.title}
