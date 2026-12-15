@@ -5,6 +5,7 @@ import { Star } from "lucide-react";
 import type { RoomCommentType } from "@/features/rooms/types/comment.types";
 import useRoomReviewItem from "@/features/rooms/hooks/useRoomReviewItem";
 import formatReviewDate from "@/features/rooms/utils/formatReviewDate";
+import AppButton from "@/components/common/AppButton";
 
 type RoomReviewItemProps = {
   review: RoomCommentType;
@@ -98,17 +99,18 @@ export default function RoomReviewItem({ review }: RoomReviewItemProps) {
 
       {/* Chỉ hiện khi nội dung dài hơn 3 dòng. */}
       {canExpand && (
-        <button
-          type="button"
+        <AppButton
+          type="text"
+          htmlType="button"
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={toggleExpanded}
-          className="group mt-2 inline-flex cursor-pointer items-center rounded-sm text-sm font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="group mt-2! inline-flex! h-8! items-center! rounded-sm! px-0! text-sm! font-semibold! text-primary! hover:bg-transparent! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
-          <span className="animated-underline group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100">
+          <span className="animated-underline after:bg-current! group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100">
             {expanded ? "Thu gọn" : "Hiển thị thêm"}
           </span>
-        </button>
+        </AppButton>
       )}
     </article>
   );

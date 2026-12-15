@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import Reveal from "@/components/common/Reveal";
@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/format-money";
 import RoomDetailTabs, { type RoomDetailTab } from "./RoomDetailTabs";
 import RoomAmenities from "./amenities/RoomAmenities";
 import RoomBookingCard from "./booking/RoomBookingCard";
+import useRoomBookingBar from "./booking/hook/useRoomBookingBar";
 import RoomOverview from "./overview/RoomOverview";
 import RoomThingsToKnow from "./policies/RoomThingsToKnow";
 import RoomReviewsSection from "./reviews/RoomReviewsSection";
@@ -24,11 +25,10 @@ type RoomDetailBodyProps = {
 export default function RoomDetailBody({ room }: RoomDetailBodyProps) {
   const contentId = useId();
   const bookingId = `${contentId}-booking`;
-  const bookingTargetRef = useRef<HTMLDivElement>(null);
-  const datePickerRef = useRef<HTMLDivElement>(null);
-
   const [activeTab, setActiveTab] = useState<RoomDetailTab>("overview");
-  const [showMobileBookingBar, setShowMobileBookingBar] = useState(false);
+
+  const { bookingTargetRef, datePickerRef, showBookingBar, handleChooseDates } =
+    useRoomBookingBar(room.id, activeTab);
 
   const { ref: overviewRef, visible: overviewVisible } = useScrollReveal({
     threshold: 0,
@@ -47,40 +47,6 @@ export default function RoomDetailBody({ room }: RoomDetailBodyProps) {
     reviews.showReviews && !reviews.loading && !reviews.error
       ? getRoomReviewSummary(reviews.comments)
       : undefined;
-
-  useEffect(() => {
-    const target = bookingTargetRef.current;
-    if (!target) return;
-
-    const updateBookingBar = () => {
-      setShowMobileBookingBar(target.getBoundingClientRect().bottom <= 0);
-    };
-
-    updateBookingBar();
-
-    window.addEventListener("scroll", updateBookingBar, { passive: true });
-    window.addEventListener("resize", updateBookingBar);
-
-    return () => {
-      window.removeEventListener("scroll", updateBookingBar);
-      window.removeEventListener("resize", updateBookingBar);
-    };
-  }, [activeTab, room.id]);
-
-  const handleChooseDates = () => {
-    const target = datePickerRef.current;
-    if (!target) return;
-
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({
-      block: "start",
-      behavior: reduceMotion ? "instant" : "smooth",
-    });
-  };
 
   return (
     <article className="mt-6">
@@ -132,24 +98,26 @@ export default function RoomDetailBody({ room }: RoomDetailBodyProps) {
         <RoomReviewsSection description={room.moTa} reviews={reviews} />
       </div>
 
-      {showMobileBookingBar && (
-        <div className="fixed inset-x-0 bottom-[calc(var(--mobile-nav-height,64px)+env(safe-area-inset-bottom,0px))] z-40 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md lg:hidden">
-          <p className="m-0! min-w-0 text-sm! text-foreground!">
-            <span className="text-base font-semibold">
-              {formatMoney(room.giaTien, "USD")}
-            </span>{" "}
-            <span className="text-muted-foreground">/ đêm</span>
-          </p>
+      {showBookingBar && (
+        <div className="fixed inset-x-0 bottom-[calc(var(--mobile-nav-height,64px)+env(safe-area-inset-bottom,0px))] z-40 border-t border-border bg-background/95 backdrop-blur-md lg:bottom-0">
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 lg:px-6">
+            <p className="m-0! min-w-0 text-sm! text-foreground!">
+              <span className="text-base font-semibold">
+                {formatMoney(room.giaTien, "USD")}
+              </span>{" "}
+              <span className="text-muted-foreground">/ đêm</span>
+            </p>
 
-          <AppButton
-            type="primary"
-            htmlType="button"
-            aria-controls={bookingId}
-            onClick={handleChooseDates}
-            className="h-11! shrink-0 rounded-xl! px-5!"
-          >
-            Chọn ngày
-          </AppButton>
+            <AppButton
+              type="primary"
+              htmlType="button"
+              aria-controls={bookingId}
+              onClick={handleChooseDates}
+              className="h-11! shrink-0 rounded-xl! px-5!"
+            >
+              Chọn ngày
+            </AppButton>
+          </div>
         </div>
       )}
     </article>
