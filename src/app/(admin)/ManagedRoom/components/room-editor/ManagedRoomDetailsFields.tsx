@@ -28,7 +28,7 @@ function RoomDescriptionField({
         onChange={onChange}
         disabled={disabled}
         autoSize={{ minRows: 3, maxRows: 6 }}
-        className="rounded-xl! px-4! pt-7! pb-3!"
+        className="rounded-xl! px-4! pt-7! pb-3! text-[16px]! [@media(pointer:fine)]:text-sm!"
       />
 
       <label

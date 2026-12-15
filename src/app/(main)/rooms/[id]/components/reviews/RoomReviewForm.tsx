@@ -119,7 +119,7 @@ export default function RoomReviewForm({ onSubmit }: RoomReviewFormProps) {
               errors.content ? `${id}-count ${id}-content-error` : `${id}-count`
             }
             className={[
-              "block! w-full! rounded-2xl! border! bg-background! px-4! py-3! text-sm! leading-7! text-foreground!",
+              "block! w-full! rounded-2xl! border! bg-background! px-4! py-3! text-[16px]! leading-7! text-foreground! [@media(pointer:fine)]:text-sm!",
               "placeholder:text-muted-foreground/70!",
               "disabled:cursor-not-allowed! disabled:opacity-60!",
               errors.content
