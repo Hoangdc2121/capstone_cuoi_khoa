@@ -60,9 +60,9 @@ export default function RoomThingsToKnow() {
                   htmlType="button"
                   onClick={() => setSelectedId(item.id)}
                   aria-label={`Hiển thị thêm: ${item.title}`}
-                  className="group m-0! inline-flex! h-8! items-center! gap-1! rounded-md! px-0! text-base! font-semibold! text-foreground! transition-colors! hover:bg-transparent! hover:text-primary!"
+                  className="group m-0! inline-flex! h-8! items-center! gap-1! rounded-md! px-0! text-base! font-semibold! text-primary! hover:bg-transparent!"
                 >
-                  <span className="animated-underline group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100">
+                  <span className="animated-underline after:bg-current! group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100">
                     Hiển thị thêm
                   </span>
 

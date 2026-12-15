@@ -4,21 +4,17 @@ import { Image } from "antd";
 import { Images } from "lucide-react";
 import { useCallback, useState } from "react";
 
-import { mobileCollageTiles } from "@/app/(main)/rooms/[id]/components/images/data/roomDetailImageData";
 import AppImagePlaceholder from "@/components/common/AppImagePlaceholder";
 
+import { mobileCollageTiles } from "./data/roomDetailImageData";
 import useRoomDetailImage from "./hooks/useRoomDetailImage";
 import RoomDetailImageSkeleton from "./RoomDetailImageSkeleton";
+import useRoomCoverImage from "./hooks/useRoomCoverImage";
 
 type RoomDetailImageProps = {
   image: string;
   name: string;
   images?: readonly string[];
-};
-
-type CoverResult = {
-  src: string;
-  loaded: boolean;
 };
 
 export default function RoomDetailImage({
@@ -30,24 +26,15 @@ export default function RoomDetailImage({
     image,
     images,
   );
-  const [coverResult, setCoverResult] = useState<CoverResult | null>(null);
-
   const coverImage = galleryImages[0];
-  const currentCover = coverResult?.src === coverImage ? coverResult : null;
-  const coverLoading = Boolean(coverImage) && currentCover === null;
-  const coverFailed = currentCover?.loaded === false;
 
-  const checkCachedCover = useCallback(
-    (element: HTMLImageElement | null) => {
-      if (coverImage && element?.complete) {
-        setCoverResult({
-          src: coverImage,
-          loaded: element.naturalWidth > 0,
-        });
-      }
-    },
-    [coverImage],
-  );
+  const {
+    coverLoading,
+    coverFailed,
+    checkCachedCover,
+    handleCoverLoad,
+    handleCoverError,
+  } = useRoomCoverImage(coverImage);
 
   return (
     <div
@@ -65,22 +52,40 @@ export default function RoomDetailImage({
             aria-hidden={coverLoading || undefined}
             className="absolute inset-0 grid grid-cols-2 grid-rows-4 gap-0.5 bg-background sm:hidden"
           >
-            {mobileCollageTiles.map(({ viewBox, className }) => (
-              <svg
-                key={viewBox}
-                aria-hidden="true"
-                viewBox={viewBox}
-                preserveAspectRatio="xMidYMid slice"
-                className={`block size-full min-h-0 min-w-0 overflow-hidden ${className}`}
-              >
-                <image
-                  href={coverImage}
-                  width={440}
-                  height={154}
-                  preserveAspectRatio="none"
-                />
-              </svg>
-            ))}
+            {mobileCollageTiles.map(({ viewBox, className }) => {
+              const [x = 0, y = 0, width = 440, height = 154] = viewBox
+                .split(" ")
+                .map(Number);
+
+              return (
+                <div
+                  key={viewBox}
+                  aria-hidden="true"
+                  className={`relative min-h-0 min-w-0 overflow-hidden [container-type:size] ${className}`}
+                >
+                  <div
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden"
+                    style={{
+                      width: `max(100cqw, ${(width / height) * 100}cqh)`,
+                      height: `max(100cqh, ${(height / width) * 100}cqw)`,
+                    }}
+                  >
+                    <img
+                      src={coverImage}
+                      alt=""
+                      draggable={false}
+                      className="absolute max-h-none max-w-none select-none object-fill"
+                      style={{
+                        left: `${(-x / width) * 100}%`,
+                        top: `${(-y / height) * 100}%`,
+                        width: `${(440 / width) * 100}%`,
+                        height: `${(154 / height) * 100}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <img
@@ -91,8 +96,8 @@ export default function RoomDetailImage({
             aria-hidden={coverLoading || undefined}
             decoding="async"
             draggable={false}
-            onLoad={() => setCoverResult({ src: coverImage, loaded: true })}
-            onError={() => setCoverResult({ src: coverImage, loaded: false })}
+            onLoad={handleCoverLoad}
+            onError={handleCoverError}
             className="hidden h-auto w-full select-none sm:block max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover"
           />
 

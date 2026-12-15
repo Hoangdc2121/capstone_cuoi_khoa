@@ -138,9 +138,9 @@ export default function RoomOverview({ room }: RoomOverviewProps) {
             aria-expanded={descriptionExpanded}
             aria-controls={descriptionId}
             onClick={() => setDescriptionExpanded((previous) => !previous)}
-            className="mt-3! inline-flex! h-10! items-center! gap-1.5! rounded-lg! px-0! font-semibold! text-foreground! hover:bg-transparent! hover:text-primary!"
+            className="group mt-3! inline-flex! h-10! items-center! gap-1.5! rounded-lg! px-0! font-semibold! text-primary! hover:bg-transparent!"
           >
-            <span className="animated-underline group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100">
+            <span className="animated-underline after:bg-current! group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100">
               {descriptionExpanded ? "Thu gọn" : "Hiển thị thêm"}
             </span>
 
