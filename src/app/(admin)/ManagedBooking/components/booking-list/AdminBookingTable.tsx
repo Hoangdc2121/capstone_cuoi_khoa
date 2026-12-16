@@ -11,6 +11,7 @@ import AdminBookingMobileList from "./AdminBookingMobileList";
 
 type AdminBookingTableProps = {
   bookings: AdminBookingRow[];
+  total: number;
   scheduleDate?: string;
   page: number;
   pageSize: number;
@@ -86,6 +87,7 @@ const bookingColumns: BookingColumns = [
 
 export default function AdminBookingTable({
   bookings,
+  total,
   scheduleDate,
   page,
   pageSize,
@@ -140,6 +142,7 @@ export default function AdminBookingTable({
       <div className="lg:hidden">
         <AdminBookingMobileList
           bookings={bookings}
+          total={total}
           {...(scheduleDate !== undefined ? { scheduleDate } : {})}
           page={page}
           pageSize={pageSize}
@@ -162,10 +165,10 @@ export default function AdminBookingTable({
           pagination={{
             current: page,
             pageSize,
+            total,
             onChange: onPageChange,
             showSizeChanger: false,
             hideOnSinglePage: true,
-            showTotal: (total) => `${total} đơn`,
           }}
         />
       </div>

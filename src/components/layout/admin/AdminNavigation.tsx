@@ -46,6 +46,7 @@ const navigation: AdminNavigationItem[] = [
   {
     key: "users",
     label: "Quản lý người dùng",
+    href: "/ManagedUser",
     icon: Users,
   },
   {
@@ -66,7 +67,6 @@ export default function AdminNavigation({
     ({ key, label, icon: Icon, href }) => ({
       key,
       icon: <Icon className="size-4" aria-hidden="true" />,
-      title: label,
       className: !href
         ? "pointer-events-auto! hover:bg-muted! hover:text-foreground!"
         : undefined,

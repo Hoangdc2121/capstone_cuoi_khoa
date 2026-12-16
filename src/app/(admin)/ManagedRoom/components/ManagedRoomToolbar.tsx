@@ -46,13 +46,15 @@ export default function ManagedRoomToolbar({
     <div className={layoutClassName}>
       <div role="search" aria-label="Tìm phòng" className="min-w-0">
         <Input.Search
-          key={keyword}
           defaultValue={keyword}
           aria-label="Tìm theo tên hoặc mã phòng"
           placeholder="Tên hoặc mã phòng"
           size="large"
           allowClear
-          onSearch={onSearch}
+          onChange={(event) => onSearch(event.target.value)}
+          onSearch={(value) => {
+            if (value.trim()) onSearch(value);
+          }}
           className="w-full"
         />
       </div>

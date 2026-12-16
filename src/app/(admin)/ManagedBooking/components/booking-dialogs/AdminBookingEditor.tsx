@@ -18,7 +18,6 @@ import BookingDateRangeField from "./BookingDateRangeField";
 
 type AdminBookingEditorProps = {
   booking?: AdminBookingRow | undefined;
-  bookings: readonly AdminBookingRow[];
   rooms: AdminBookingRoomOption[];
   guests: AdminBookingOption[];
   saving: boolean;
@@ -29,7 +28,6 @@ type AdminBookingEditorProps = {
 
 export default function AdminBookingEditor({
   booking,
-  bookings,
   rooms,
   guests,
   saving,
@@ -53,7 +51,7 @@ export default function AdminBookingEditor({
     handleRoomChange,
     validateDates,
     submit,
-  } = useAdminBookingEditor({ booking, bookings, rooms, guests, onSave });
+  } = useAdminBookingEditor({ booking, rooms, guests, onSave });
 
   return (
     <Modal

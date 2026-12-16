@@ -4,6 +4,7 @@ import destinationReducer from "../features/destinations/store/slice/destination
 import roomReducer from "../features/rooms/store/roomSlice"
 import commentReducer from "@/features/rooms/store/commentSlice";
 import bookingReducer from "@/features/booking/store/bookingSlice";
+import managedUsersReducer from "@/features/users/store/managedUsersSlice";
 export const makeStore = () => {
   return configureStore({
     reducer: {
@@ -12,6 +13,7 @@ export const makeStore = () => {
       rooms: roomReducer,
       comments: commentReducer,
       booking: bookingReducer,
+      managedUsers: managedUsersReducer,
     },
   });
 };

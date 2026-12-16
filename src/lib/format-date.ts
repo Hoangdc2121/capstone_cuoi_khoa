@@ -52,3 +52,12 @@ export function formatDateTime(value?: Date | string | null): string {
     ? `${vietnamDateFormatter.format(date)} ${vietnamTimeFormatter.format(date)}`
     : "—";
 }
+
+export function getVietnamToday(): string {
+  const parts = vietnamDateFormatter.formatToParts(new Date());
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
+}

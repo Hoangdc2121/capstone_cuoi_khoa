@@ -1,17 +1,17 @@
 "use client";
 
 import { Form } from "antd";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { DateRangeValue } from "@/components/common/AppDatePicker";
-
+import getRoomBookingPrice from "@/features/rooms/hooks/getRoomBookingPrice";
+import type { ApiError, ApiSuccess } from "@/lib/api-response";
 
 import type {
   AdminBookingOption,
   AdminBookingRoomOption,
   AdminBookingRow,
 } from "../types/adminBooking.types";
-import getRoomBookingPrice from "@/features/rooms/hooks/getRoomBookingPrice";
 
 export type BookingFormValues = {
   maNguoiDung: number;
@@ -22,11 +22,14 @@ export type BookingFormValues = {
 
 type UseAdminBookingEditorOptions = {
   booking: AdminBookingRow | undefined;
-  bookings: readonly AdminBookingRow[];
   rooms: AdminBookingRoomOption[];
   guests: AdminBookingOption[];
   onSave: (form: FormData) => Promise<void>;
 };
+
+type RoomScheduleResult =
+  | { url: string; ranges: DateRangeValue[]; error?: never }
+  | { url: string; ranges?: never; error: string };
 
 function buildSelectOptions(
   items: AdminBookingOption[],
@@ -59,12 +62,14 @@ async function validateDates(_rule: unknown, dates?: DateRangeValue) {
 
 export default function useAdminBookingEditor({
   booking,
-  bookings,
   rooms,
   guests,
   onSave,
 }: UseAdminBookingEditorOptions) {
   const [form] = Form.useForm<BookingFormValues>();
+  const [schedule, setSchedule] = useState<RoomScheduleResult | null>(null);
+  const [scheduleAttempt, setScheduleAttempt] = useState(0);
+
   const roomId = Form.useWatch("maPhong", form) ?? booking?.maPhong;
   const dates: DateRangeValue | undefined = Form.useWatch("dates", form);
 
@@ -101,15 +106,69 @@ export default function useAdminBookingEditor({
     }),
   );
 
-  const bookedRanges =
+  const scheduleParams = new URLSearchParams();
+
+  if (roomId !== undefined) {
+    scheduleParams.set("roomId", String(roomId));
+  }
+
+  if (booking) {
+    scheduleParams.set("excludeBookingId", String(booking.id));
+  }
+
+  const scheduleUrl =
     roomId === undefined
-      ? undefined
-      : bookings
-          .filter(({ id, maPhong }) => maPhong === roomId && id !== booking?.id)
-          .map(({ ngayDen, ngayDi }) => ({
-            checkIn: ngayDen.slice(0, 10),
-            checkOut: ngayDi.slice(0, 10),
-          }));
+      ? null
+      : `/api/bookings/room-schedule?${scheduleParams.toString()}`;
+
+  const activeSchedule = schedule?.url === scheduleUrl ? schedule : null;
+  const bookedRanges = activeSchedule?.ranges;
+  const scheduleError = activeSchedule?.error;
+  const scheduleLoading = scheduleUrl !== null && activeSchedule === null;
+
+  useEffect(() => {
+    if (scheduleUrl === null) return;
+
+    const controller = new AbortController();
+
+    async function loadSchedule(url: string) {
+      try {
+        const response = await fetch(url, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        const body: ApiSuccess<DateRangeValue[]> | ApiError =
+          await response.json();
+
+        if (!body.success) {
+          throw new Error(body.error.message);
+        }
+
+        if (!response.ok || !Array.isArray(body.data)) {
+          throw new Error("Chưa tải được lịch của phòng.");
+        }
+
+        if (!controller.signal.aborted) {
+          setSchedule({ url, ranges: body.data });
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        setSchedule({
+          url,
+          error:
+            error instanceof Error && error.name !== "SyntaxError"
+              ? error.message
+              : "Chưa tải được lịch của phòng.",
+        });
+      }
+    }
+
+    void loadSchedule(scheduleUrl);
+
+    return () => controller.abort();
+  }, [scheduleUrl, scheduleAttempt]);
 
   const initialValues: Partial<BookingFormValues> = booking
     ? {
@@ -126,7 +185,14 @@ export default function useAdminBookingEditor({
         soLuongKhach: 1,
       };
 
+  function retrySchedule() {
+    setSchedule(null);
+    setScheduleAttempt((attempt) => attempt + 1);
+  }
+
   function handleRoomChange(nextRoomId: number) {
+    setSchedule(null);
+
     const nextCapacity =
       rooms.find(({ id }) => id === nextRoomId)?.capacity ?? null;
     const currentCount = form.getFieldValue("soLuongKhach");
@@ -140,6 +206,8 @@ export default function useAdminBookingEditor({
   }
 
   function submit(values: BookingFormValues) {
+    if (bookedRanges === undefined || values.maPhong !== roomId) return;
+
     const payload = new FormData();
 
     if (booking) payload.set("id", String(booking.id));
@@ -164,6 +232,9 @@ export default function useAdminBookingEditor({
     bookingPrice,
     guestCountOptions,
     bookedRanges,
+    scheduleLoading,
+    scheduleError,
+    retrySchedule,
     handleRoomChange,
     validateDates,
     submit,

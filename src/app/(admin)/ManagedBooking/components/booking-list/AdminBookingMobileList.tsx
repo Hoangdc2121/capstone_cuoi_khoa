@@ -9,7 +9,8 @@ import { formatDate } from "@/lib/format-date";
 import type { AdminBookingRow } from "../../types/adminBooking.types";
 
 type AdminBookingMobileListProps = {
-  bookings: readonly AdminBookingRow[];
+  bookings: AdminBookingRow[];
+  total: number;
   scheduleDate?: string;
   page: number;
   pageSize: number;
@@ -19,6 +20,7 @@ type AdminBookingMobileListProps = {
 
 export default function AdminBookingMobileList({
   bookings,
+  total,
   scheduleDate,
   page,
   pageSize,
@@ -39,13 +41,10 @@ export default function AdminBookingMobileList({
     );
   }
 
-  const start = (page - 1) * pageSize;
-  const pageBookings = bookings.slice(start, start + pageSize);
-
   return (
     <div className="grid min-w-0 gap-3">
       <ul className="m-0 grid min-w-0 list-none gap-2.5 p-0">
-        {pageBookings.map((booking) => {
+        {bookings.map((booking) => {
           const isCheckIn =
             scheduleDate && booking.ngayDen.slice(0, 10) === scheduleDate;
           const isCheckOut =
@@ -141,21 +140,22 @@ export default function AdminBookingMobileList({
         })}
       </ul>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span className="text-xs tabular-nums text-muted-foreground">
-          {bookings.length} đơn
-        </span>
-
-        <Pagination
-          simple
-          current={page}
-          pageSize={pageSize}
-          total={bookings.length}
-          hideOnSinglePage
-          showSizeChanger={false}
-          onChange={onPageChange}
-        />
-      </div>
+      {total > pageSize && (
+        <nav
+          aria-label="Phân trang danh sách đơn đặt phòng"
+          className="flex justify-end px-1"
+        >
+          <Pagination
+            simple
+            current={page}
+            pageSize={pageSize}
+            total={total}
+            hideOnSinglePage
+            showSizeChanger={false}
+            onChange={onPageChange}
+          />
+        </nav>
+      )}
     </div>
   );
 }

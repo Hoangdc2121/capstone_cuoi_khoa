@@ -33,11 +33,11 @@ export type AdminBookingsResult =
     };
 
 export type AdminBookingsContentProps = {
-  bookings: AdminBookingRow[];
   rooms: AdminBookingRoomOption[];
   guests: AdminBookingOption[];
   optionsUnavailable: boolean;
   initialView: AdminBookingView;
   initialDate: string;
   today: string;
+  refreshVersion: string;
 };

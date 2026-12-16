@@ -5,7 +5,10 @@ import { apiFetch, ApiFetchError, type ApiResponse } from "@/lib/api-fetch";
 
 import loadAdminBookings, { getAdminBookingToken } from "./loadAdminBookings";
 
-type ActionResult = { ok: true } | { ok: false; message: string };
+type ActionResult =
+  | { ok: true; message?: string }
+  | { ok: false; message: string };
+
 type GuestAvatarEntry = [guestId: number, avatar: string | null];
 
 function parsePositiveInteger(value: FormDataEntryValue | null) {
@@ -31,14 +34,16 @@ function readMutationResult(
   response: ApiResponse<unknown> | undefined,
   fallback: string,
 ): ActionResult {
-  // apiFetch đã kiểm tra HTTP status. Response rỗng có thể là HTTP 204.
+  // HTTP 204 thành công nhưng không có body.
   if (response === undefined) return { ok: true };
 
+  const message = response.message?.trim();
+
   if (response.statusCode >= 200 && response.statusCode < 300) {
-    return { ok: true };
+    return message ? { ok: true, message } : { ok: true };
   }
 
-  return { ok: false, message: response.message?.trim() || fallback };
+  return { ok: false, message: message || fallback };
 }
 
 async function readGuestAvatar(
@@ -65,7 +70,16 @@ async function readGuestAvatar(
 }
 
 export async function loadManagedBookingsAction() {
-  return loadAdminBookings();
+  const result = await loadAdminBookings({ cached: true });
+
+  if (!result.ok) return result;
+
+  return {
+    ok: true as const,
+    rooms: result.rooms,
+    guests: result.guests,
+    optionsUnavailable: result.optionsUnavailable,
+  };
 }
 
 export async function getAdminBookingGuestAvatars(

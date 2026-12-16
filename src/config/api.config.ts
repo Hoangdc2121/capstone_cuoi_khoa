@@ -89,15 +89,20 @@ export const API_CONFIG = {
     Users: {
       GET_ALL: "/api/users",
 
+      GET_PAGINATED: "/api/users/phan-trang-tim-kiem",
+
+      SEARCH_BY_NAME: (name: string) =>
+        `/api/users/search/${encodeURIComponent(name.trim())}`,
+
       GET_BY_ID: (userId: number) => `/api/users/${userId}`,
 
       CREATE: "/api/users",
 
       UPDATE: (userId: number) => `/api/users/${userId}`,
-      
-      UPLOAD_AVATAR: "/api/users/upload-avatar",
 
       DELETE: (userId: number) => `/api/users?id=${userId}`,
+
+      UPLOAD_AVATAR: "/api/users/upload-avatar",
     },
   },
 };

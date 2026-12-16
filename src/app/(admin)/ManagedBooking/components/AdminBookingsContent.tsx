@@ -2,9 +2,13 @@
 
 import { Alert } from "antd";
 
+import AppButton from "@/components/common/AppButton";
 import AppSegmented from "@/components/common/AppSegmented";
+import AppSkeleton from "@/components/common/AppSkeleton";
+import Reveal from "@/components/common/Reveal";
+import useScrollReveal from "@/hooks/useScrollReveal";
 
-import useAdminBookings from "../hooks/useAdminBookings";
+import type useAdminBookings from "../hooks/useAdminBookings";
 import type {
   AdminBookingsContentProps,
   AdminBookingView,
@@ -14,6 +18,11 @@ import AdminBookingEditor from "./booking-dialogs/AdminBookingEditor";
 import AdminBookingSchedule from "./booking-list/AdminBookingSchedule";
 import AdminBookingTable from "./booking-list/AdminBookingTable";
 import AdminBookingToolbar from "./booking-list/AdminBookingToolbar";
+import AdminBookingsSkeleton from "../skeleton/AdminBookingsSkeleton";
+
+type ContentProps = AdminBookingsContentProps & {
+  bookingState: ReturnType<typeof useAdminBookings>;
+};
 
 const viewOptions: { label: string; value: AdminBookingView }[] = [
   { label: "Tất cả", value: "all" },
@@ -21,15 +30,28 @@ const viewOptions: { label: string; value: AdminBookingView }[] = [
   { label: "Lịch", value: "schedule" },
 ];
 
-export default function AdminBookingsContent(props: AdminBookingsContentProps) {
-  const { bookings, rooms, guests, optionsUnavailable } = props;
+export default function AdminBookingsContent({
+  rooms,
+  guests,
+  optionsUnavailable,
+  bookingState,
+}: ContentProps) {
+  const { ref: bookingResultsRef, visible: bookingResultsVisible } =
+    useScrollReveal<HTMLDivElement>({
+      threshold: 0,
+      rootMargin: "0px 0px -16px 0px",
+      once: true,
+    });
 
   const {
     view,
     query,
     page,
     pageSize,
+    total,
     visibleBookings,
+    loading,
+    loadError,
     scheduleDate,
     checkInCount,
     checkOutCount,
@@ -46,6 +68,7 @@ export default function AdminBookingsContent(props: AdminBookingsContentProps) {
     changeQuery,
     changeDate,
     changePage,
+    retry,
     openDetails,
     closeDetails,
     openCreateEditor,
@@ -53,12 +76,13 @@ export default function AdminBookingsContent(props: AdminBookingsContentProps) {
     closeEditor,
     handleSave,
     handleDelete,
-  } = useAdminBookings(props);
+  } = bookingState;
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-5">
       <AdminBookingToolbar
         query={query}
+        total={total}
         addDisabled={addDisabled}
         onAdd={openCreateEditor}
         onQueryChange={changeQuery}
@@ -93,14 +117,43 @@ export default function AdminBookingsContent(props: AdminBookingsContentProps) {
           />
         )}
 
-        <AdminBookingTable
-          bookings={visibleBookings}
-          {...(scheduleDate !== undefined ? { scheduleDate } : {})}
-          page={page}
-          pageSize={pageSize}
-          onPageChange={changePage}
-          onDetails={openDetails}
-        />
+        <div ref={bookingResultsRef} className="min-w-0">
+          {loading ? (
+            <div role="status">
+              <span className="sr-only">Đang tải danh sách đặt phòng…</span>
+              <AdminBookingsSkeleton resultsOnly />
+            </div>
+          ) : loadError ? (
+            <div className="grid min-w-0 justify-items-start gap-3">
+              <Alert
+                type="error"
+                showIcon
+                title={loadError}
+                className="w-full"
+              />
+              <AppButton type="default" htmlType="button" onClick={retry}>
+                Thử lại
+              </AppButton>
+            </div>
+          ) : (
+            <Reveal
+              animation="up"
+              visible={bookingResultsVisible}
+              duration={0.35}
+              from={{ opacity: 0, y: 12 }}
+            >
+              <AdminBookingTable
+                bookings={visibleBookings}
+                total={total}
+                {...(scheduleDate !== undefined ? { scheduleDate } : {})}
+                page={page}
+                pageSize={pageSize}
+                onPageChange={changePage}
+                onDetails={openDetails}
+              />
+            </Reveal>
+          )}
+        </div>
       </section>
 
       <AdminBookingDetailsDrawer
@@ -118,7 +171,6 @@ export default function AdminBookingsContent(props: AdminBookingsContentProps) {
         <AdminBookingEditor
           key={editingBooking ? `edit-${editingBooking.id}` : "create"}
           booking={editingBooking}
-          bookings={bookings}
           rooms={rooms}
           guests={guests}
           saving={saving}

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import type { ApiError, ApiSuccess } from "@/lib/api-response";
+
 import { getAdminBookingGuestAvatars } from "../server/adminBookingActions";
 import type {
   AdminBookingRow,
@@ -10,35 +12,97 @@ import type {
 } from "../types/adminBooking.types";
 import useAdminBookingMutations from "./useAdminBookingMutations";
 
-const PAGE_SIZE = 12;
+type BookingPage = {
+  items: AdminBookingRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  checkInCount: number;
+  checkOutCount: number;
+};
 
-function normalizeSearch(value: string) {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/đ/g, "d");
-}
+type BookingPageResult =
+  | { key: string; data: BookingPage; error: null }
+  | { key: string; data: null; error: string };
+
+const DEFAULT_PAGE_SIZE = 10;
 
 export default function useAdminBookings({
-  bookings,
   rooms,
   guests,
   optionsUnavailable,
   initialView,
   initialDate,
-  today,
+  refreshVersion,
 }: AdminBookingsContentProps) {
   const [view, setView] = useState<AdminBookingView>(initialView);
   const [date, setDate] = useState(initialDate);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [reloadCount, setReloadCount] = useState(0);
+  const [result, setResult] = useState<BookingPageResult | null>(null);
   const [guestAvatars, setGuestAvatars] = useState<
     Record<number, string | null>
   >({});
 
-  const bookingsWithAvatars = bookings.map((booking) => {
+  const params = new URLSearchParams({
+    pageIndex: String(page),
+    keyword: query.trim(),
+    view,
+  });
+
+  if (view === "schedule") {
+    params.set("date", date);
+  }
+
+  const url = `/api/bookings?${params.toString()}`;
+  const requestKey = JSON.stringify([url, refreshVersion, reloadCount]);
+  const currentResult = result?.key === requestKey ? result : null;
+  const data = currentResult?.data;
+  const loading = currentResult === null;
+  const loadError = currentResult?.error ?? null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadPage() {
+      try {
+        const response = await fetch(url, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        const body: ApiSuccess<BookingPage> | ApiError = await response.json();
+
+        if (!body.success) throw new Error(body.error.message);
+
+        if (!response.ok || !Array.isArray(body.data?.items)) {
+          throw new Error("Không thể tải danh sách đặt phòng.");
+        }
+
+        if (!controller.signal.aborted) {
+          setResult({ key: requestKey, data: body.data, error: null });
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        setResult({
+          key: requestKey,
+          data: null,
+          error:
+            error instanceof Error && error.name !== "SyntaxError"
+              ? error.message
+              : "Không thể tải danh sách đặt phòng.",
+        });
+      }
+    }
+
+    void loadPage();
+
+    return () => controller.abort();
+  }, [requestKey, url]);
+
+  const visibleBookings = (data?.items ?? []).map((booking) => {
     const avatar = guestAvatars[booking.maNguoiDung];
 
     return !booking.guestAvatar && avatar
@@ -46,54 +110,15 @@ export default function useAdminBookings({
       : booking;
   });
 
-  const mutations = useAdminBookingMutations(bookingsWithAvatars);
+  const mutations = useAdminBookingMutations(visibleBookings);
   const { busy, editor, openEditor } = mutations;
 
   const addDisabled =
     busy || optionsUnavailable || rooms.length === 0 || guests.length === 0;
 
-  const keyword = normalizeSearch(query.replace(/^\s*#\s*/, ""));
-  const isBookingId = /^\d+$/.test(keyword);
-  const matchingBookings = bookingsWithAvatars.filter(
-    ({ id, guestName, roomName }) => {
-      if (!keyword) return true;
-      if (isBookingId) return String(id) === keyword;
-
-      return (
-        normalizeSearch(guestName).includes(keyword) ||
-        normalizeSearch(roomName).includes(keyword)
-      );
-    },
-  );
-
-  let visibleBookings = matchingBookings;
-  let checkInCount = 0;
-  let checkOutCount = 0;
-
-  if (view === "schedule") {
-    visibleBookings = matchingBookings.filter(({ ngayDen, ngayDi }) => {
-      const isCheckIn = ngayDen.slice(0, 10) === date;
-      const isCheckOut = ngayDi.slice(0, 10) === date;
-
-      if (isCheckIn) checkInCount += 1;
-      if (isCheckOut) checkOutCount += 1;
-
-      return isCheckIn || isCheckOut;
-    });
-  } else if (view === "upcoming") {
-    visibleBookings = matchingBookings
-      .filter(({ ngayDen }) => ngayDen.slice(0, 10) >= today)
-      .sort((a, b) => a.ngayDen.localeCompare(b.ngayDen) || b.id - a.id);
-  }
-
-  const lastPage = Math.max(1, Math.ceil(visibleBookings.length / PAGE_SIZE));
-  const currentPage = Math.min(page, lastPage);
-  const pageStart = (currentPage - 1) * PAGE_SIZE;
-
   const missingGuestIds = [
     ...new Set(
       visibleBookings
-        .slice(pageStart, pageStart + PAGE_SIZE)
         .filter(
           ({ guestAvatar, maNguoiDung }) =>
             !guestAvatar && guestAvatars[maNguoiDung] === undefined,
@@ -117,9 +142,7 @@ export default function useAdminBookings({
           }));
         }
       })
-      .catch(() => {
-        // Giữ icon mặc định nếu lần tải ảnh thất bại.
-      });
+      .catch(() => {});
 
     return () => {
       active = false;
@@ -151,20 +174,25 @@ export default function useAdminBookings({
 
   return {
     ...mutations,
+    hasLoadedOnce: result !== null,
     view,
     query,
-    page: currentPage,
-    pageSize: PAGE_SIZE,
+    page: data?.page ?? page,
+    pageSize: data?.pageSize ?? DEFAULT_PAGE_SIZE,
+    total: data?.total ?? 0,
     visibleBookings,
+    loading,
+    loadError,
     scheduleDate: view === "schedule" ? date : undefined,
-    checkInCount,
-    checkOutCount,
+    checkInCount: data?.checkInCount ?? 0,
+    checkOutCount: data?.checkOutCount ?? 0,
     addDisabled,
     editingBooking: editor?.mode === "edit" ? editor.booking : undefined,
     changeView,
     changeQuery,
     changeDate,
     changePage: setPage,
+    retry: () => setReloadCount((count) => count + 1),
     openCreateEditor,
     openEditEditor,
   };

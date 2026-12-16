@@ -5,7 +5,13 @@ const tableGrid =
 
 const headerWidths = ["w-12", "w-16", "w-12", "w-16", "w-14", "w-12", "w-14"];
 
-export default function AdminBookingsSkeleton() {
+type AdminBookingsSkeletonProps = {
+  resultsOnly?: boolean;
+};
+
+export default function AdminBookingsSkeleton({
+  resultsOnly = false,
+}: AdminBookingsSkeletonProps) {
   return (
     <div role="status" className="min-w-0">
       <span className="sr-only">Đang tải danh sách đặt phòng…</span>
@@ -14,20 +20,30 @@ export default function AdminBookingsSkeleton() {
         aria-hidden="true"
         className="grid min-w-0 grid-cols-1 gap-3 sm:gap-5"
       >
-        <div className="grid min-w-0 gap-2.5 border-b border-border pb-3 sm:grid-cols-[minmax(0,24rem)_auto] sm:items-center sm:justify-between sm:gap-3 sm:pb-4">
-          <AppSkeleton className="h-10 w-full rounded-xl bg-muted" />
-          <AppSkeleton className="h-11 w-full rounded-xl bg-muted sm:w-32" />
-        </div>
-
-        <div className="grid min-w-0 grid-cols-1 gap-3 lg:gap-4 lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:p-5">
-          <div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-muted p-1 lg:w-fit">
-            {["all", "upcoming", "schedule"].map((tab) => (
-              <AppSkeleton
-                key={tab}
-                className="h-7 w-full rounded-lg bg-accent lg:w-16"
-              />
-            ))}
+        {!resultsOnly && (
+          <div className="grid min-w-0 gap-2.5 border-b border-border pb-3 sm:grid-cols-[minmax(0,24rem)_auto] sm:items-center sm:justify-between sm:gap-3 sm:pb-4">
+            <AppSkeleton className="h-10 w-full rounded-xl bg-muted" />
+            <AppSkeleton className="h-11 w-full rounded-xl bg-muted sm:w-32" />
           </div>
+        )}
+
+        <div
+          className={
+            resultsOnly
+              ? "min-w-0"
+              : "grid min-w-0 grid-cols-1 gap-3 lg:gap-4 lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:p-5"
+          }
+        >
+          {!resultsOnly && (
+            <div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-muted p-1 lg:w-fit">
+              {["all", "upcoming", "schedule"].map((tab) => (
+                <AppSkeleton
+                  key={tab}
+                  className="h-7 w-full rounded-lg bg-accent lg:w-16"
+                />
+              ))}
+            </div>
+          )}
 
           <div className="grid min-w-0 gap-2.5 lg:hidden">
             {Array.from({ length: 4 }, (_, index) => (
@@ -76,7 +92,7 @@ export default function AdminBookingsSkeleton() {
               ))}
             </div>
 
-            {Array.from({ length: 12 }, (_, index) => (
+            {Array.from({ length: 10 }, (_, index) => (
               <div
                 key={index}
                 className={`${tableGrid} min-h-16 border-t border-border`}
@@ -87,6 +103,7 @@ export default function AdminBookingsSkeleton() {
 
                 <div className="flex min-w-0 items-center gap-2 px-4">
                   <AppSkeleton className="size-8 shrink-0 rounded-full bg-muted" />
+
                   <div className="grid min-w-0 flex-1 gap-1.5">
                     <AppSkeleton className="h-4 w-24 max-w-full rounded bg-muted" />
                     <AppSkeleton className="h-3 w-20 max-w-full rounded bg-muted" />

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { notifySuccess } from "@/utils/notification";
+import { notifyError, notifySuccess } from "@/utils/notification";
 
 import {
   deleteAdminBooking,
@@ -96,18 +96,24 @@ export default function useAdminBookingMutations(
 
       if (!result.ok) {
         setFormError(result.message);
+        notifyError(result.message);
         return;
       }
 
-      notifySuccess(
-        editor.mode === "edit" ? "Đã cập nhật đơn." : "Đã thêm đơn đặt phòng.",
-      );
+      const fallback =
+        editor.mode === "edit"
+          ? "Đã cập nhật đơn đặt phòng."
+          : "Đã thêm đơn đặt phòng.";
+
+      notifySuccess(result.message ?? fallback);
       setEditor(null);
       startRefresh(() => router.refresh());
     } catch {
-      setFormError(
-        "Chưa xác nhận được kết quả. Kiểm tra danh sách trước khi lưu lại.",
-      );
+      const message =
+        "Chưa xác nhận được kết quả. Kiểm tra danh sách trước khi lưu lại.";
+
+      setFormError(message);
+      notifyError(message);
     } finally {
       mutationRef.current = false;
       setSaving(false);
@@ -126,14 +132,18 @@ export default function useAdminBookingMutations(
 
       if (!result.ok) {
         setDeleteError(result.message);
+        notifyError(result.message);
         return;
       }
 
-      notifySuccess("Đã xóa đơn đặt phòng.");
+      notifySuccess(result.message ?? "Đã xóa đơn đặt phòng.");
       setSelectedId(null);
       startRefresh(() => router.refresh());
     } catch {
-      setDeleteError("Chưa xác nhận được kết quả xóa đơn.");
+      const message = "Chưa xác nhận được kết quả xóa đơn.";
+
+      setDeleteError(message);
+      notifyError(message);
     } finally {
       mutationRef.current = false;
       setDeleting(false);

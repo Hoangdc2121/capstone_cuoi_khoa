@@ -5,16 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import useIntersectionObserver from "@/hooks/useIntersectionObserver";
 
 import { loadManagedBookingsAction } from "../server/adminBookingActions";
-import type { AdminBookingsResult } from "../types/adminBooking.types";
+
+type ManagedBookingData = Awaited<
+  ReturnType<typeof loadManagedBookingsAction>
+>;
 
 export default function useManagedBookingData(refreshVersion: string) {
   const contentRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<{
     version: string;
-    promise: Promise<AdminBookingsResult>;
+    promise: Promise<ManagedBookingData>;
   } | null>(null);
 
-  const [data, setData] = useState<AdminBookingsResult>();
+  const [data, setData] = useState<ManagedBookingData>();
 
   const shouldLoad = useIntersectionObserver(contentRef, {
     rootMargin: "0px 0px 200px 0px",
@@ -32,7 +35,7 @@ export default function useManagedBookingData(refreshVersion: string) {
         : {
             version: refreshVersion,
             promise: loadManagedBookingsAction().catch(
-              (): AdminBookingsResult => ({ ok: false, reason: "load" }),
+              (): ManagedBookingData => ({ ok: false, reason: "load" }),
             ),
           };
 

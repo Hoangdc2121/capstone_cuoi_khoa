@@ -20,3 +20,19 @@ export type ProfileEditValues = Pick<
   UserProfileType,
   "name" | "email" | "phone" | "birthday"
 >;
+
+export type GetPaginatedUsersParams = {
+  pageIndex?: number;
+  pageSize?: number;
+  keyword?: string;
+};
+
+export type CreateUserPayload = Pick<
+  UserProfileType,
+  "name" | "email" | "phone" | "birthday" | "gender"
+> & {
+  password: string;
+  role: UserRole;
+};
+
+export type UpdateManagedUserPayload = Omit<CreateUserPayload, "password">;
