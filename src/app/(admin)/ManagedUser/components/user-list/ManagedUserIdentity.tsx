@@ -3,6 +3,7 @@
 import { Avatar, Tag } from "antd";
 
 import type { UserProfileType } from "@/features/users/types/user.types";
+import AppAvatar from "@/components/common/AppAvatar";
 
 const roleStyles = {
   ADMIN: {
@@ -22,14 +23,7 @@ const roleStyles = {
 export function UserIdentity({ user }: { user: UserProfileType }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Avatar
-        size={36}
-        src={user.avatar?.trim() || undefined}
-        alt=""
-        className="shrink-0 bg-accent! text-accent-foreground!"
-      >
-        {Array.from(user.name.trim())[0]?.toUpperCase() || "?"}
-      </Avatar>
+      <AppAvatar size={36} src={user.avatar} name={user.name} tone="accent" />
 
       <div className="min-w-0">
         <div className="truncate font-semibold" title={user.name}>

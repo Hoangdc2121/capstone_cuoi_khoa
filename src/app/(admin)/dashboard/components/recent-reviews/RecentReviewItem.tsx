@@ -2,6 +2,7 @@ import { Avatar } from "antd";
 import { Star, UserRound } from "lucide-react";
 
 import type getDashboardData from "../../server/getDashboardData";
+import AppAvatar from "@/components/common/AppAvatar";
 
 type RecentReview = NonNullable<
   Awaited<ReturnType<typeof getDashboardData>>["recentReviews"]
@@ -17,13 +18,12 @@ export default function RecentReviewItem({ review }: RecentReviewItemProps) {
   return (
     <li className="py-3 last:pb-0">
       <div className="flex items-start gap-3">
-        <Avatar
+        <AppAvatar
           aria-hidden="true"
           size={40}
-          src={guestAvatar ?? undefined}
-          alt=""
+          src={guestAvatar}
           icon={<UserRound className="size-5" />}
-          className="shrink-0 bg-muted! text-muted-foreground!"
+          tone="muted"
         />
 
         <div className="min-w-0 flex-1">

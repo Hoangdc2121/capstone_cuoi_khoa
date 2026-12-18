@@ -7,7 +7,7 @@ type BookingSchedule = Awaited<
 const TODAY_PREVIEW_LIMIT = 3;
 
 export function getTodaySchedulePreview(schedule: BookingSchedule) {
-  // Server trả lịch theo thứ tự, bắt đầu từ hôm nay.
+
   const today = schedule?.[0];
 
   const entries = today

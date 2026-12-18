@@ -1,6 +1,5 @@
 "use client";
 
-import { Avatar } from "antd";
 import { ChevronDown, UserRound } from "lucide-react";
 import Link from "next/link";
 
@@ -11,6 +10,7 @@ import Reveal from "@/components/common/Reveal";
 import { AnimatedThemeToggle } from "@/components/ui/animated-theme-toggle";
 import { cn } from "@/lib/utils";
 
+import AppAvatar from "@/components/common/AppAvatar";
 import AccountDropdown from "../client/components/AccountDropdown";
 import useHeader from "../client/hooks/useHeader";
 import useHeaderAccount from "../client/hooks/useHeaderAccount";
@@ -125,12 +125,11 @@ export default function Header() {
                         aria-haspopup="menu"
                         className="group h-auto! min-h-11! max-w-64 gap-2.5! rounded-full! border-0! bg-primary-hover! px-4! py-2! text-primary-foreground! transition-colors hover:bg-primary-active! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
-                        <Avatar
+                        <AppAvatar
                           size={32}
                           src={accountAvatar}
-                          alt=""
                           icon={<UserRound size={16} aria-hidden="true" />}
-                          className="shrink-0 bg-primary-foreground/15! text-primary-foreground!"
+                          className="bg-primary-foreground/15! text-primary-foreground!"
                         />
 
                         <span className="flex min-w-0 flex-col items-start text-left">

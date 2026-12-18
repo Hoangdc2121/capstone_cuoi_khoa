@@ -1,7 +1,10 @@
+import requireAdminSession from "@/app/(admin)/server/requireAdminSession";
 import Container from "@/components/common/Container";
+import AdminErrorState from "@/components/layout/admin/AdminErrorState";
+import { getVietnamToday } from "@/lib/format-date";
 
-import type { AdminBookingView } from "./types/adminBooking.types";
 import ManagedBookingContent from "./components/ManagedBookingContent";
+import type { AdminBookingView } from "./types/adminBooking.types";
 
 type ManagedBookingPageProps = {
   searchParams: Promise<{
@@ -9,13 +12,6 @@ type ManagedBookingPageProps = {
     date?: string | string[];
   }>;
 };
-
-const vietnamDate = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
 
 function getScheduleDate(value: unknown, fallback: string) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -33,8 +29,9 @@ function getScheduleDate(value: unknown, fallback: string) {
 export default async function ManagedBookingPage({
   searchParams,
 }: ManagedBookingPageProps) {
+  const auth = await requireAdminSession();
   const { view: rawView, date: rawDate } = await searchParams;
-  const today = vietnamDate.format(new Date());
+  const today = getVietnamToday();
 
   const initialView: AdminBookingView =
     rawView === "schedule" || rawView === "upcoming" ? rawView : "all";
@@ -42,12 +39,16 @@ export default async function ManagedBookingPage({
   return (
     <Container>
       <section aria-label="Quản lý đặt phòng" className="min-w-0 py-4 sm:py-6">
-        <ManagedBookingContent
-          initialView={initialView}
-          initialDate={getScheduleDate(rawDate, today)}
-          today={today}
-          refreshVersion={crypto.randomUUID()}
-        />
+        {auth.ok ? (
+          <ManagedBookingContent
+            initialView={initialView}
+            initialDate={getScheduleDate(rawDate, today)}
+            today={today}
+            refreshVersion={crypto.randomUUID()}
+          />
+        ) : (
+          <AdminErrorState message={auth.message} status={auth.status} />
+        )}
       </section>
     </Container>
   );

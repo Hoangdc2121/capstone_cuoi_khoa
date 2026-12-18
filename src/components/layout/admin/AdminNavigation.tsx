@@ -52,6 +52,7 @@ const navigation: AdminNavigationItem[] = [
   {
     key: "reviews",
     label: "Quản lý đánh giá",
+    href: "/ManagedReview",
     icon: Star,
   },
 ];

@@ -7,6 +7,7 @@ import AppButton from "@/components/common/AppButton";
 import { formatDate } from "@/lib/format-date";
 
 import type { AdminBookingRow } from "../../types/adminBooking.types";
+import AppAvatar from "@/components/common/AppAvatar";
 
 type AdminBookingMobileListProps = {
   bookings: AdminBookingRow[];
@@ -66,12 +67,11 @@ export default function AdminBookingMobileList({
               </div>
 
               <div className="mt-2.5 flex min-w-0 items-center gap-2">
-                <Avatar
+                <AppAvatar
                   size={28}
-                  src={booking.guestAvatar ?? undefined}
-                  alt=""
+                  src={booking.guestAvatar}
                   icon={<UserRound size={14} aria-hidden="true" />}
-                  className="shrink-0 bg-muted! text-muted-foreground!"
+                  tone="muted"
                 />
 
                 <div className="min-w-0 flex-1">

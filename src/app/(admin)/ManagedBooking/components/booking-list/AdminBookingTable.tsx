@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format-date";
 
 import type { AdminBookingRow } from "../../types/adminBooking.types";
 import AdminBookingMobileList from "./AdminBookingMobileList";
+import AppAvatar from "@/components/common/AppAvatar";
 
 type AdminBookingTableProps = {
   bookings: AdminBookingRow[];
@@ -36,12 +37,11 @@ const bookingColumns: BookingColumns = [
     width: 190,
     render: (_, booking) => (
       <div className="flex min-w-0 items-center gap-2">
-        <Avatar
+        <AppAvatar
           size={32}
-          src={booking.guestAvatar ?? undefined}
-          alt=""
+          src={booking.guestAvatar}
           icon={<UserRound size={16} aria-hidden="true" />}
-          className="shrink-0 bg-muted! text-muted-foreground!"
+          tone="muted"
         />
 
         <div className="min-w-0 flex-1">

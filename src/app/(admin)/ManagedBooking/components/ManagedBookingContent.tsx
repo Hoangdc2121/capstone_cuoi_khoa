@@ -1,6 +1,8 @@
 "use client";
 
-import { Alert } from "antd";
+import { useState } from "react";
+
+import AdminErrorState from "@/components/layout/admin/AdminErrorState";
 
 import useAdminBookings from "../hooks/useAdminBookings";
 import useManagedBookingData from "../hooks/useManagedBookingData";
@@ -18,18 +20,28 @@ type ManagedBookingContentProps = {
   refreshVersion: string;
 };
 
+type ManagedBookingScreenProps = ManagedBookingContentProps & {
+  onRetryInitialLoad: () => void;
+};
+
 export default function ManagedBookingContent(
   props: ManagedBookingContentProps,
 ) {
+  const [initialLoadAttempt, setInitialLoadAttempt] = useState(0);
+
   return (
     <ManagedBookingScreen
-      key={`${props.initialView}:${props.initialDate}`}
+      key={`${props.initialView}:${props.initialDate}:${initialLoadAttempt}`}
       {...props}
+      onRetryInitialLoad={() => setInitialLoadAttempt((attempt) => attempt + 1)}
     />
   );
 }
 
-function ManagedBookingScreen(props: ManagedBookingContentProps) {
+function ManagedBookingScreen({
+  onRetryInitialLoad,
+  ...props
+}: ManagedBookingScreenProps) {
   const { contentRef, data } = useManagedBookingData(props.refreshVersion);
 
   const contentProps: AdminBookingsContentProps = {
@@ -44,6 +56,8 @@ function ManagedBookingScreen(props: ManagedBookingContentProps) {
   const initialLoading =
     data === undefined || (data.ok && !bookingState.hasLoadedOnce);
 
+  const initialError = data && !data.ok ? data : null;
+
   return (
     <div
       ref={contentRef}
@@ -53,19 +67,14 @@ function ManagedBookingScreen(props: ManagedBookingContentProps) {
         <div className="min-w-0 overflow-hidden">
           <AdminBookingsSkeleton />
         </div>
-      ) : data?.ok ? (
-        <AdminBookingsContent {...contentProps} bookingState={bookingState} />
-      ) : (
-        <Alert
-          type="error"
-          showIcon
-          className="min-w-0 [overflow-wrap:anywhere]"
-          title={
-            data?.reason === "forbidden"
-              ? "Bạn không có quyền quản lý đặt phòng."
-              : "Chưa tải được dữ liệu quản lý đặt phòng. Vui lòng tải lại trang."
-          }
+      ) : initialError ? (
+        <AdminErrorState
+          message={initialError.message}
+          status={initialError.status}
+          onRetry={onRetryInitialLoad}
         />
+      ) : (
+        <AdminBookingsContent {...contentProps} bookingState={bookingState} />
       )}
     </div>
   );

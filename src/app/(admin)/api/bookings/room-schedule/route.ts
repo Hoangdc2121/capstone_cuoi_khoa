@@ -36,13 +36,27 @@ export async function GET(request: Request) {
       const result = await loadAdminBookings({ cached: true });
 
       if (!result.ok) {
-        return result.reason === "forbidden"
-          ? Fail("FORBIDDEN", "Bạn không có quyền xem lịch đặt phòng.", 403)
-          : Fail(
-              "ROOM_SCHEDULE_LOAD_FAILED",
-              "Chưa tải được lịch của phòng.",
-              502,
-            );
+        if (result.reason === "unauthorized") {
+          return Fail(
+            "UNAUTHORIZED",
+            result.message ?? "Vui lòng đăng nhập để tiếp tục.",
+            401,
+          );
+        }
+
+        if (result.reason === "forbidden") {
+          return Fail(
+            "FORBIDDEN",
+            result.message ?? "Bạn không có quyền xem lịch đặt phòng.",
+            403,
+          );
+        }
+
+        return Fail(
+          "ROOM_SCHEDULE_LOAD_FAILED",
+          result.message ?? "Chưa tải được lịch của phòng. Vui lòng thử lại.",
+          502,
+        );
       }
 
       const { roomId, excludeBookingId } = parsed.data;
@@ -62,7 +76,7 @@ export async function GET(request: Request) {
     },
     {
       errorCode: "ROOM_SCHEDULE_LOAD_FAILED",
-      errorMessage: "Chưa tải được lịch của phòng.",
+      errorMessage: "Chưa tải được lịch của phòng. Vui lòng thử lại.",
     },
   );
 }

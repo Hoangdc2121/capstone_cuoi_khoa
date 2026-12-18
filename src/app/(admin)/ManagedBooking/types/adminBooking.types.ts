@@ -29,7 +29,9 @@ export type AdminBookingsResult =
     }
   | {
       ok: false;
-      reason: "forbidden" | "load";
+      reason: "unauthorized" | "forbidden" | "load";
+      status: 401 | 403 | 502;
+      message: string;
     };
 
 export type AdminBookingsContentProps = {

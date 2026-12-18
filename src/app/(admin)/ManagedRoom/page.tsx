@@ -1,27 +1,20 @@
+import requireAdminSession from "@/app/(admin)/server/requireAdminSession";
 import Container from "@/components/common/Container";
+import AdminErrorState from "@/components/layout/admin/AdminErrorState";
 
 import ManagedRoomsContent from "./components/ManagedRoomsContent";
-import type { ManagedRoomsSearchParams } from "./server/loadManagedRoomsPage";
 
-type AdminRoomsPageProps = {
-  searchParams: Promise<ManagedRoomsSearchParams>;
-};
-
-export default async function AdminRoomsPage({
-  searchParams,
-}: AdminRoomsPageProps) {
-  const { page: rawPage, q: rawKeyword } = await searchParams;
-
-  const page = typeof rawPage === "string" ? rawPage : "";
-  const q = typeof rawKeyword === "string" ? rawKeyword : "";
+export default async function AdminRoomsPage() {
+  const auth = await requireAdminSession();
 
   return (
     <Container>
       <section aria-label="Quản lý phòng" className="min-w-0 py-4 sm:py-6">
-        <ManagedRoomsContent
-          params={{ page, q }}
-          refreshVersion={crypto.randomUUID()}
-        />
+        {auth.ok ? (
+          <ManagedRoomsContent refreshVersion={crypto.randomUUID()} />
+        ) : (
+          <AdminErrorState message={auth.message} status={auth.status} />
+        )}
       </section>
     </Container>
   );

@@ -4,6 +4,7 @@ import { BedDouble, UserRound, Users } from "lucide-react";
 import { formatDate } from "@/lib/format-date";
 
 import type { AdminBookingRow } from "../../types/adminBooking.types";
+import AppAvatar from "@/components/common/AppAvatar";
 
 type Props = {
   booking: AdminBookingRow;
@@ -36,13 +37,13 @@ export default function AdminBookingDetailsSummary({ booking }: Props) {
         <div className="col-span-2 min-w-0 border-t border-border px-3 py-3 sm:px-4">
           <dt className="sr-only">Phòng</dt>
           <dd className="m-0 flex min-w-0 items-center gap-3">
-            <Avatar
+            <AppAvatar
               shape="square"
               size={52}
-              src={booking.roomImage ?? undefined}
-              alt=""
+              src={booking.roomImage}
               icon={<BedDouble size={20} aria-hidden="true" />}
-              className="shrink-0 rounded-lg! bg-muted! text-muted-foreground! [&_img]:object-cover"
+              tone="muted"
+              className="rounded-lg! [&_img]:object-cover"
             />
 
             <div className="min-w-0">

@@ -77,7 +77,7 @@ export default function useManagedRooms() {
     searchTimer.current = setTimeout(() => {
       searchTimer.current = null;
 
-      const params = new URLSearchParams({ q: query });
+      const params = new URLSearchParams({ keyword: query });
 
       router.replace(`${MANAGED_ROOMS_PATH}?${params.toString()}`, {
         scroll: false,

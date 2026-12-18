@@ -47,7 +47,7 @@ export default function RecentBookings({ bookings }: RecentBookingsProps) {
       )}
 
       <AnimatedArrowLink
-        href={{ pathname: "/admin/bookings", query: { view: "upcoming" } }}
+        href={{ pathname: "/ManagedBooking", query: { view: "upcoming" } }}
         icon={<ChevronRight className="size-4" />}
         className="mt-3 w-full justify-between border-t border-border pt-3"
       >

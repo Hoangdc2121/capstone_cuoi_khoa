@@ -5,6 +5,7 @@ import { MoreHorizontal } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import Reveal from "@/components/common/Reveal";
+import AdminErrorState from "@/components/layout/admin/AdminErrorState";
 import type { UserProfileType } from "@/features/users/types/user.types";
 import useScrollReveal from "@/hooks/useScrollReveal";
 
@@ -24,6 +25,8 @@ export default function ManagedUsersContent() {
     items,
     total,
     error,
+    errorStatus,
+    accessDenied,
     loading,
     hasLoadedOnce,
     pageIndex,
@@ -102,24 +105,21 @@ export default function ManagedUsersContent() {
 
   return (
     <div ref={usersResultsRef} className="grid min-w-0 gap-4">
-      <ManagedUserToolbar
-        keyword={keyword}
-        role={role}
-        total={loading || error ? null : total}
-        onSearch={search}
-        onRoleChange={changeRole}
-        onCreate={() => editor.openDialog({ mode: "create" })}
-      />
+      {!accessDenied && (
+        <ManagedUserToolbar
+          keyword={keyword}
+          role={role}
+          total={loading || error ? null : total}
+          onSearch={search}
+          onRoleChange={changeRole}
+          onCreate={() => editor.openDialog({ mode: "create" })}
+        />
+      )}
 
       {loading ? (
         <ManagedUsersSkeleton resultsOnly />
       ) : error ? (
-        <div className="grid min-w-0 justify-items-start gap-3">
-          <Alert type="error" showIcon title={error} className="w-full" />
-          <AppButton type="default" htmlType="button" onClick={retry}>
-            Thử lại
-          </AppButton>
-        </div>
+        <AdminErrorState message={error} status={errorStatus} onRetry={retry} />
       ) : (
         <Reveal
           animation="up"
@@ -152,7 +152,7 @@ export default function ManagedUsersContent() {
         </Reveal>
       )}
 
-      {editDialog && (
+      {!accessDenied && editDialog && (
         <ManagedUserEditor
           key={editDialog.mode === "create" ? "create" : editDialog.user.id}
           dialog={editDialog}
@@ -164,14 +164,14 @@ export default function ManagedUsersContent() {
       )}
 
       <ManagedUserDetailsDrawer
-        user={dialog?.mode === "details" ? dialog.user : null}
+        user={!accessDenied && dialog?.mode === "details" ? dialog.user : null}
         onClose={editor.close}
         onEdit={(user) => editor.openDialog({ mode: "edit", user })}
         onDelete={(user) => editor.openDialog({ mode: "delete", user })}
       />
 
       <Modal
-        open={dialog?.mode === "delete"}
+        open={!accessDenied && dialog?.mode === "delete"}
         title="Xóa người dùng"
         okText="Xóa người dùng"
         cancelText="Hủy"

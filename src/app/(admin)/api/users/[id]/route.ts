@@ -1,4 +1,4 @@
-import { getAdminBookingToken } from "@/app/(admin)/ManagedBooking/server/loadAdminBookings";
+import requireAdminSession from "@/app/(admin)/server/requireAdminSession";
 import { UserService } from "@/features/users/services/user.service";
 import { apiMutationResponse } from "@/lib/api-mutation-response";
 import { Fail } from "@/lib/api-response";
@@ -61,8 +61,10 @@ export async function PUT(request: Request, { params }: RouteContext) {
       return Fail("INVALID_USER_ID", "Mã người dùng không hợp lệ.", 400);
     }
 
-    if (!(await getAdminBookingToken())) {
-      return Fail("FORBIDDEN", "Bạn không có quyền sửa người dùng.", 403);
+    const auth = await requireAdminSession();
+
+    if (!auth.ok) {
+      return Fail(auth.code, auth.message, auth.status);
     }
 
     let payload: unknown;
@@ -102,8 +104,10 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
       return Fail("INVALID_USER_ID", "Mã người dùng không hợp lệ.", 400);
     }
 
-    if (!(await getAdminBookingToken())) {
-      return Fail("FORBIDDEN", "Bạn không có quyền xóa người dùng.", 403);
+    const auth = await requireAdminSession();
+
+    if (!auth.ok) {
+      return Fail(auth.code, auth.message, auth.status);
     }
 
     const result = await UserService.deleteById(userId);

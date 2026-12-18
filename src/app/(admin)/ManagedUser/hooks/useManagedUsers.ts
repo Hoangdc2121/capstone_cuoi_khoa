@@ -25,7 +25,7 @@ export default function useManagedUsers() {
   const searchParams = useSearchParams();
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { items, total, status, error } = useAppSelector(
+  const { items, total, status, error, errorStatus } = useAppSelector(
     (state) => state.managedUsers,
   );
 
@@ -144,6 +144,8 @@ export default function useManagedUsers() {
     items,
     total,
     error,
+    errorStatus,
+    accessDenied: errorStatus === 401 || errorStatus === 403,
     loading: status === "idle" || status === "loading",
     hasLoadedOnce,
     pageIndex,

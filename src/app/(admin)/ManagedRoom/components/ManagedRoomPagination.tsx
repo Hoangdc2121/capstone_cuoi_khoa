@@ -20,10 +20,12 @@ export default function ManagedRoomPagination({
   const router = useRouter();
 
   function changePage(nextPage: number) {
-    const params = new URLSearchParams({ page: String(nextPage) });
+    const params = new URLSearchParams({
+      pageIndex: String(nextPage),
+    });
 
     if (keyword) {
-      params.set("q", keyword);
+      params.set("keyword", keyword);
     }
 
     router.push(`${pathname}?${params.toString()}`);

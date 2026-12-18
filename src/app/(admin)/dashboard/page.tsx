@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 
+import requireAdminSession from "@/app/(admin)/server/requireAdminSession";
 import Container from "@/components/common/Container";
+import AdminErrorState from "@/components/layout/admin/AdminErrorState";
 
 import DashboardReveal from "./components/DashboardReveal";
 import BookingSchedule from "./components/booking-schedule/BookingSchedule";
@@ -15,7 +17,16 @@ import DashboardStatsSkeleton from "./components/statistics/skeleton/DashboardSt
 import getDashboardData from "./server/getDashboardData";
 
 async function DashboardContent() {
-  const data = await getDashboardData();
+  const auth = await requireAdminSession();
+
+  if (!auth.ok) {
+    return (
+      <div className="min-w-0 py-4 sm:py-6">
+        <AdminErrorState message={auth.message} status={auth.status} />
+      </div>
+    );
+  }
+  const data = await getDashboardData({ adminToken: auth.token });
 
   return (
     <>

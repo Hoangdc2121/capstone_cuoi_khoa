@@ -35,7 +35,13 @@ export default function useManagedBookingData(refreshVersion: string) {
         : {
             version: refreshVersion,
             promise: loadManagedBookingsAction().catch(
-              (): ManagedBookingData => ({ ok: false, reason: "load" }),
+              (): ManagedBookingData => ({
+                ok: false,
+                reason: "load",
+                status: 502,
+                message:
+                  "Không thể tải dữ liệu quản lý đặt phòng. Vui lòng thử lại.",
+              }),
             ),
           };
 

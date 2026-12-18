@@ -7,6 +7,24 @@ import { handleApiRoute } from "@/lib/handle-api-route";
 
 const PAGE_SIZE = 10;
 
+const bookingErrors = {
+  unauthorized: {
+    code: "UNAUTHORIZED",
+    status: 401,
+    message: "Vui lòng đăng nhập để tiếp tục.",
+  },
+  forbidden: {
+    code: "FORBIDDEN",
+    status: 403,
+    message: "Bạn không có quyền quản lý đặt phòng.",
+  },
+  load: {
+    code: "BOOKINGS_LOAD_FAILED",
+    status: 502,
+    message: "Không thể tải danh sách đặt phòng. Vui lòng thử lại.",
+  },
+} as const;
+
 const querySchema = z.object({
   pageIndex: z.coerce.number().int().positive(),
   keyword: z.string().trim(),
@@ -46,13 +64,13 @@ export async function GET(request: Request) {
       const result = await loadAdminBookings({ cached: true });
 
       if (!result.ok) {
-        return result.reason === "forbidden"
-          ? Fail("FORBIDDEN", "Bạn không có quyền quản lý đặt phòng.", 403)
-          : Fail(
-              "BOOKINGS_LOAD_FAILED",
-              "Chưa tải được danh sách đặt phòng.",
-              502,
-            );
+        const fallback = bookingErrors[result.reason];
+
+        return Fail(
+          fallback.code,
+          result.message ?? fallback.message,
+          result.status ?? fallback.status,
+        );
       }
 
       const { pageIndex, keyword, view } = parsed.data;
@@ -108,8 +126,8 @@ export async function GET(request: Request) {
       );
     },
     {
-      errorCode: "BOOKINGS_LOAD_FAILED",
-      errorMessage: "Chưa tải được danh sách đặt phòng.",
+      errorCode: bookingErrors.load.code,
+      errorMessage: bookingErrors.load.message,
     },
   );
 }

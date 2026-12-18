@@ -15,6 +15,7 @@ import type { UserProfileType } from "@/features/users/types/user.types";
 import { formatDate } from "@/lib/format-date";
 
 import { UserRoleTag } from "../user-list/ManagedUserIdentity";
+import AppAvatar from "@/components/common/AppAvatar";
 
 type ManagedUserDetailsDrawerProps = {
   user: UserProfileType | null;
@@ -75,14 +76,12 @@ export default function ManagedUserDetailsDrawer({
       {user && (
         <div className="grid min-w-0 gap-4 text-card-foreground">
           <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-border bg-card p-4">
-            <Avatar
+            <AppAvatar
               size={64}
-              src={user.avatar?.trim() || undefined}
-              alt=""
-              className="shrink-0 bg-accent! text-accent-foreground!"
-            >
-              {Array.from(user.name.trim())[0]?.toUpperCase() || "?"}
-            </Avatar>
+              src={user.avatar}
+              name={user.name}
+              tone="accent"
+            />
 
             <div className="grid min-w-0 justify-items-start gap-1">
               <h2 className="m-0! font-heading text-xl! font-semibold! leading-tight! [overflow-wrap:anywhere]">

@@ -2,13 +2,13 @@
 
 import { Alert } from "antd";
 
-import AppButton from "@/components/common/AppButton";
 import AppSegmented from "@/components/common/AppSegmented";
-import AppSkeleton from "@/components/common/AppSkeleton";
 import Reveal from "@/components/common/Reveal";
+import AdminErrorState from "@/components/layout/admin/AdminErrorState";
 import useScrollReveal from "@/hooks/useScrollReveal";
 
 import type useAdminBookings from "../hooks/useAdminBookings";
+import AdminBookingsSkeleton from "../skeleton/AdminBookingsSkeleton";
 import type {
   AdminBookingsContentProps,
   AdminBookingView,
@@ -18,7 +18,6 @@ import AdminBookingEditor from "./booking-dialogs/AdminBookingEditor";
 import AdminBookingSchedule from "./booking-list/AdminBookingSchedule";
 import AdminBookingTable from "./booking-list/AdminBookingTable";
 import AdminBookingToolbar from "./booking-list/AdminBookingToolbar";
-import AdminBookingsSkeleton from "../skeleton/AdminBookingsSkeleton";
 
 type ContentProps = AdminBookingsContentProps & {
   bookingState: ReturnType<typeof useAdminBookings>;
@@ -52,6 +51,8 @@ export default function AdminBookingsContent({
     visibleBookings,
     loading,
     loadError,
+    loadErrorStatus,
+    accessDenied,
     scheduleDate,
     checkInCount,
     checkOutCount,
@@ -77,6 +78,22 @@ export default function AdminBookingsContent({
     handleSave,
     handleDelete,
   } = bookingState;
+
+  if (accessDenied) {
+    return (
+      <div ref={bookingResultsRef} className="min-w-0">
+        {loadError ? (
+          <AdminErrorState
+            message={loadError}
+            status={loadErrorStatus}
+            onRetry={retry}
+          />
+        ) : (
+          <AdminBookingsSkeleton resultsOnly />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-5">
@@ -119,22 +136,13 @@ export default function AdminBookingsContent({
 
         <div ref={bookingResultsRef} className="min-w-0">
           {loading ? (
-            <div role="status">
-              <span className="sr-only">Đang tải danh sách đặt phòng…</span>
-              <AdminBookingsSkeleton resultsOnly />
-            </div>
+            <AdminBookingsSkeleton resultsOnly />
           ) : loadError ? (
-            <div className="grid min-w-0 justify-items-start gap-3">
-              <Alert
-                type="error"
-                showIcon
-                title={loadError}
-                className="w-full"
-              />
-              <AppButton type="default" htmlType="button" onClick={retry}>
-                Thử lại
-              </AppButton>
-            </div>
+            <AdminErrorState
+              message={loadError}
+              status={loadErrorStatus}
+              onRetry={retry}
+            />
           ) : (
             <Reveal
               animation="up"

@@ -1,6 +1,5 @@
 import { decodeJwt } from "jose";
 import { cookies } from "next/headers";
-
 import {
   createSessionToken,
   SESSION_COOKIE_NAME,
@@ -11,12 +10,10 @@ import { UserService } from "@/features/users/services/user.service";
 import { ApiFetchError } from "@/lib/api-fetch";
 import { Fail, Ok } from "@/lib/api-response";
 import { signInSchema } from "@/validations/auth.schema";
-
 export async function POST(request: Request) {
   try {
     const payload: unknown = await request.json();
     const result = signInSchema.safeParse(payload);
-
     if (!result.success) {
       return Fail(
         "INVALID_INPUT",
@@ -25,11 +22,9 @@ export async function POST(request: Request) {
         result.error.issues,
       );
     }
-
     const res = await AuthService.signIn(result.data);
     const token = res.content?.token;
     const user = res.content?.user;
-
     if (
       typeof token !== "string" ||
       !token ||
@@ -45,10 +40,7 @@ export async function POST(request: Request) {
         502,
       );
     }
-
-    // Đọc thời hạn của token vừa nhận trực tiếp từ backend.
     let backendExpiration: number | undefined;
-
     try {
       backendExpiration = decodeJwt(token).exp;
     } catch {
@@ -58,9 +50,7 @@ export async function POST(request: Request) {
         502,
       );
     }
-
     const now = Math.floor(Date.now() / 1000);
-
     if (
       typeof backendExpiration !== "number" ||
       !Number.isFinite(backendExpiration) ||
@@ -72,14 +62,10 @@ export async function POST(request: Request) {
         502,
       );
     }
-
-    // Dùng thời hạn sớm hơn giữa token backend và thời hạn phiên Next.js.
     const expiresAt = new Date(
       Math.min(backendExpiration, now + SESSION_MAX_AGE) * 1000,
     );
-
     const sessionToken = await createSessionToken(user.id, expiresAt);
-
     const cookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -87,20 +73,20 @@ export async function POST(request: Request) {
       path: "/",
       expires: expiresAt,
     };
-
     const cookieStore = await cookies();
-
     cookieStore.set("accessToken", token, cookieOptions);
     cookieStore.set(SESSION_COOKIE_NAME, sessionToken, cookieOptions);
-
     const profile = await UserService.getById(user.id).catch(() => null);
     const name = profile?.name?.trim();
     const avatar = profile?.avatar?.trim() || null;
-
     return Ok(
       {
         email: user.email,
-        ...(name ? { name } : {}),
+        ...(name
+          ? {
+              name,
+            }
+          : {}),
         avatar,
         role: profile?.role ?? null,
       },
@@ -111,11 +97,9 @@ export async function POST(request: Request) {
     if (error instanceof ApiFetchError) {
       return Fail("AUTH_ERROR", error.message, error.status);
     }
-
     if (error instanceof SyntaxError) {
       return Fail("INVALID_JSON", "Dữ liệu JSON không hợp lệ.", 400);
     }
-
     return Fail(
       "INTERNAL_ERROR",
       "Không thể đăng nhập, vui lòng thử lại.",

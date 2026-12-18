@@ -11,7 +11,6 @@ type BookingScheduleProps = {
 };
 
 export default function BookingSchedule({ schedule }: BookingScheduleProps) {
-  // getDashboardData trả lịch theo thứ tự, bắt đầu từ hôm nay.
   const { today, entries } = getTodaySchedulePreview(schedule);
 
   return (
@@ -79,7 +78,7 @@ export default function BookingSchedule({ schedule }: BookingScheduleProps) {
 
           <AnimatedArrowLink
             href={{
-              pathname: "/admin/bookings",
+              pathname: "/ManagedBooking",
               query: { view: "schedule", date: today.date },
             }}
             icon={<ChevronRight className="size-4" />}

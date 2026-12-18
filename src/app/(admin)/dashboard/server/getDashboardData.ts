@@ -1,10 +1,11 @@
 import "server-only";
 
+import requireAdminSession from "@/app/(admin)/server/requireAdminSession";
 import type { BookingType } from "@/features/booking/types/booking.types";
 import type { RoomType } from "@/features/rooms/types/room.types";
 import type { UserProfileType } from "@/features/users/types/user.types";
 
-import { getAdminToken, readList } from "./dashboardApi";
+import { readList } from "./dashboardApi";
 import {
   buildDashboardReviewData,
   readDashboardReviews,
@@ -24,6 +25,7 @@ type ActivityPoint = {
 
 type DashboardDataOptions = {
   includeReviews?: boolean;
+  adminToken?: string;
 };
 
 const DASHBOARD_PREVIEW_LIMIT = 3;
@@ -87,19 +89,26 @@ function sumCheckIns(points: ActivityPoint[]) {
 
 export default async function getDashboardData({
   includeReviews = true,
+  adminToken,
 }: DashboardDataOptions = {}) {
-  const [rooms, reviews, adminToken] = await Promise.all([
-    readList<RoomType>("/api/phong-thue"),
-    includeReviews ? readDashboardReviews() : null,
-    getAdminToken(),
-  ]);
+  let token = adminToken;
 
-  const [users, bookings] = adminToken
+  if (!token) {
+    const auth = await requireAdminSession();
+
+    if (auth.ok) {
+      token = auth.token;
+    }
+  }
+
+  const [rooms, reviews, users, bookings] = token
     ? await Promise.all([
-        readList<UserProfileType>("/api/users", { token: adminToken }),
-        readList<BookingType>("/api/dat-phong", { token: adminToken }),
+        readList<RoomType>("/api/phong-thue").catch(() => null),
+        includeReviews ? readDashboardReviews().catch(() => null) : null,
+        readList<UserProfileType>("/api/users", { token }).catch(() => null),
+        readList<BookingType>("/api/dat-phong", { token }).catch(() => null),
       ])
-    : ([null, null] as const);
+    : ([null, null, null, null] as const);
 
   const roomsById = new Map(rooms?.map((room) => [room.id, room] as const));
   const usersById = new Map(users?.map((user) => [user.id, user] as const));

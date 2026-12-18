@@ -8,6 +8,7 @@ import AppButton from "@/components/common/AppButton";
 
 import AccountDropdown from "../client/components/AccountDropdown";
 import useAdminSidebar from "./hook/useAdminSidebar";
+import AppAvatar from "@/components/common/AppAvatar";
 
 type AdminSidebarAccountProps = {
   expanded: boolean;
@@ -63,12 +64,11 @@ export default function AdminSidebarAccount({
           className="grid! h-auto! min-h-12! w-full! grid-cols-[68px_minmax(0,1fr)] items-center! gap-0! rounded-none! px-0! py-1! text-card-foreground! hover:bg-muted! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           <span className="grid place-items-center">
-            <Avatar
+            <AppAvatar
               size={36}
               src={account.avatar}
-              alt=""
               icon={<UserRound size={18} aria-hidden="true" />}
-              className="bg-accent! text-accent-foreground!"
+              tone="accent"
             />
           </span>
 

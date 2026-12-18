@@ -1,25 +1,30 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { cookies } from "next/headers";
 
-import {
-  SESSION_COOKIE_NAME,
-  verifySessionToken,
-} from "@/app/(auth)/server/session";
+import requireAdminSession from "@/app/(admin)/server/requireAdminSession";
 import { BookingService } from "@/features/booking/services/booking.service";
 import type { RoomType } from "@/features/rooms/types/room.types";
 import type { UserProfileType } from "@/features/users/types/user.types";
-import { ApiFetchError, apiFetch, type ApiResponse } from "@/lib/api-fetch";
+import { apiFetch, type ApiResponse } from "@/lib/api-fetch";
 
 import type { AdminBookingsResult } from "../types/adminBooking.types";
 
 const SNAPSHOT_TTL_MS = 30_000;
 const MAX_SNAPSHOTS = 16;
 
-type AdminAccount = Pick<UserProfileType, "id"> & {
-  role?: string;
-};
+const authFailureReasons = {
+  401: "unauthorized",
+  403: "forbidden",
+  502: "load",
+} as const;
+
+const bookingLoadFailure = {
+  ok: false,
+  reason: "load",
+  status: 502,
+  message: "Không thể tải danh sách đặt phòng. Vui lòng thử lại.",
+} as const;
 
 type BookingSnapshot = {
   expiresAt: number;
@@ -33,27 +38,17 @@ export function clearAdminBookingSnapshots() {
 }
 
 export async function getAdminBookingToken(): Promise<string | null> {
-  const cookieStore = await cookies();
-  const session = await verifySessionToken(
-    cookieStore.get(SESSION_COOKIE_NAME)?.value,
-  );
-  const token = cookieStore.get("accessToken")?.value;
+  const auth = await requireAdminSession();
 
-  if (!session || !token) return null;
+  if (auth.ok) {
+    return auth.token;
+  }
 
-  const account = await apiFetch<ApiResponse<AdminAccount>>(
-    `/api/users/${session.userId}`,
-    {
-      method: "GET",
-      headers: { token },
-    },
-  );
+  if (auth.status === 502) {
+    throw new Error(auth.message);
+  }
 
-  return account?.statusCode === 200 &&
-    account.content?.id === session.userId &&
-    account.content.role === "ADMIN"
-    ? token
-    : null;
+  return null;
 }
 
 async function readList<T>(endpoint: string, token: string) {
@@ -84,7 +79,7 @@ async function readAdminBookings(token: string): Promise<AdminBookingsResult> {
   ]);
 
   if (response?.statusCode !== 200 || !Array.isArray(response.content)) {
-    return { ok: false, reason: "load" };
+    return bookingLoadFailure;
   }
 
   const rooms = (roomList ?? []).map(({ id, tenPhong, khach, giaTien }) => ({
@@ -140,11 +135,18 @@ export default async function loadAdminBookings(
   { cached = false }: { cached?: boolean } = {},
 ): Promise<AdminBookingsResult> {
   try {
-    const token = await getAdminBookingToken();
+    const auth = await requireAdminSession();
 
-    if (!token) {
-      return { ok: false, reason: "forbidden" };
+    if (!auth.ok) {
+      return {
+        ok: false,
+        reason: authFailureReasons[auth.status],
+        status: auth.status,
+        message: auth.message,
+      };
     }
+
+    const { token } = auth;
 
     if (!cached) {
       return await readAdminBookings(token);
@@ -172,15 +174,7 @@ export default async function loadAdminBookings(
       }
     }
 
-    const request = readAdminBookings(token).catch(
-      (error: unknown): AdminBookingsResult => {
-        if (error instanceof ApiFetchError && [401, 403].includes(error.status)) {
-          return { ok: false, reason: "forbidden" };
-        }
-
-        return { ok: false, reason: "load" };
-      },
-    );
+    const request = readAdminBookings(token).catch(() => bookingLoadFailure);
 
     bookingSnapshots.set(key, {
       expiresAt: now + SNAPSHOT_TTL_MS,
@@ -194,11 +188,7 @@ export default async function loadAdminBookings(
     }
 
     return result;
-  } catch (error) {
-    if (error instanceof ApiFetchError && [401, 403].includes(error.status)) {
-      return { ok: false, reason: "forbidden" };
-    }
-
-    return { ok: false, reason: "load" };
+  } catch {
+    return bookingLoadFailure;
   }
 }
