@@ -17,7 +17,7 @@ export default function AdminHeader({
   return (
     <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 text-foreground sm:px-6 lg:hidden">
       <BrandLogo
-        href="/admin"
+        href="/dashboard"
         ariaLabel="Ở Đâu — Về tổng quan quản trị"
         className="h-12"
       />
