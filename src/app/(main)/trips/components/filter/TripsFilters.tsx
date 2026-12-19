@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 
 type TripsFiltersProps = {
   tabs: readonly { id: string; label: string }[];

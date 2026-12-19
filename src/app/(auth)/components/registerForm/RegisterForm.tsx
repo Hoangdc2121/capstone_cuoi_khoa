@@ -1,13 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { Steps } from "antd";
+import { createPortal } from "react-dom";
 
 import AppButton from "@/components/common/AppButton";
+import {
+  AppNavigationLink,
+  AppNavigationOverlay,
+} from "@/components/common/AppNavigation";
 
 import { useRegisterForm } from "../../hooks/useRegisterForm";
 import RegisterInformationStep from "./RegisterInformationStep";
 import RegisterSecurityStep from "./RegisterSecurityStep";
-import { Steps } from "antd";
 
 export default function RegisterForm() {
   const {
@@ -81,14 +85,22 @@ export default function RegisterForm() {
         )}
       </form>
 
+      {!isInformationStep &&
+        pending &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <AppNavigationOverlay message="Đang tạo tài khoản…" />,
+          document.body,
+        )}
+
       <p className="mb-0 mt-4 text-center text-sm leading-6 text-muted-foreground">
         Đã có tài khoản?{" "}
-        <Link
+        <AppNavigationLink
           href="/login"
           className="animated-underline font-semibold text-secondary! transition-colors duration-200 hover:text-primary!"
         >
           Đăng nhập
-        </Link>
+        </AppNavigationLink>
       </p>
     </div>
   );

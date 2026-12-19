@@ -1,11 +1,14 @@
 "use client";
 
-import Link from "next/link";
-
 import AppButton from "@/components/common/AppButton";
 import FloatingInput from "@/components/common/FloatingInput";
 
 import { useLoginForm } from "../../hooks/useLoginForm";
+import {
+  AppNavigationLink,
+  AppNavigationOverlay,
+} from "@/components/common/AppNavigation";
+import { createPortal } from "react-dom";
 
 export default function LoginForm() {
   const {
@@ -69,16 +72,23 @@ export default function LoginForm() {
         >
           Đăng nhập
         </AppButton>
+
+        {pending &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <AppNavigationOverlay message="Đang đăng nhập…" />,
+            document.body,
+          )}
       </form>
 
       <p className="mb-0 mt-4 text-center text-sm leading-6 text-muted-foreground">
         Chưa có tài khoản?{" "}
-        <Link
+        <AppNavigationLink
           href="/register"
           className="animated-underline font-semibold text-secondary! transition-colors duration-200 hover:text-primary!"
         >
           Đăng ký ngay
-        </Link>
+        </AppNavigationLink>
       </p>
     </div>
   );

@@ -12,6 +12,7 @@ import AntdProvider from "@/components/providers/AntdProvider";
 import ThemeCookieSync from "@/components/providers/ThemeCookieSync";
 import StoreProvider from "@/redux/StoreProvider";
 import { cookies } from "next/headers";
+import { AppNavigationProvider } from "@/components/common/AppNavigation";
 
 const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
@@ -57,7 +58,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <ThemeCookieSync />
 
             <AntdProvider initialTheme={initialTheme}>
-              <StoreProvider>{children}</StoreProvider>
+              <StoreProvider>
+                {" "}
+                <AppNavigationProvider>{children}</AppNavigationProvider>
+              </StoreProvider>
             </AntdProvider>
           </ThemeProvider>
         </AntdRegistry>

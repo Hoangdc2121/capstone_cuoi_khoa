@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 import { AnimatedThemeToggle } from "@/components/ui/animated-theme-toggle";
+import { AppNavigationLink } from "@/components/common/AppNavigation";
 
 export default function AuthHeader() {
   return (
@@ -42,7 +43,7 @@ export default function AuthHeader() {
 
       {/* Desktop */}
       <header className="hidden items-center justify-between gap-4 lg:flex">
-        <Link
+        <AppNavigationLink
           href="/"
           aria-label="Ở Đâu — Về trang chủ"
           className="group inline-flex shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
@@ -52,7 +53,7 @@ export default function AuthHeader() {
             alt="Ở Đâu"
             className="h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
-        </Link>
+        </AppNavigationLink>
 
         <AnimatedThemeToggle />
       </header>

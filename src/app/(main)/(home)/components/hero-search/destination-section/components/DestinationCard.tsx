@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 
 import type { DestinationType } from "../../../../../../../features/destinations/types/destination.types";
 import { destinationDescriptions } from "../descriptions/descriptions";
+import { AppNavigationLink } from "@/components/common/AppNavigation";
 
 type DestinationCardProps = {
   destination: DestinationType;
@@ -19,7 +19,7 @@ export default function DestinationCard({
     "Tìm một chỗ nghỉ hợp gu và khám phá điểm đến theo cách của bạn.";
 
   return (
-    <Link
+    <AppNavigationLink
       href={`/explore?destinationId=${destination.id}`}
       aria-label={`Khám phá chỗ ở tại ${destination.tenViTri}, ${destination.tinhThanh}`}
       className={`group relative isolate block min-h-44 overflow-hidden rounded-2xl bg-muted text-primary-foreground! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${className}`}
@@ -49,7 +49,6 @@ export default function DestinationCard({
 
           <p className="mb-0! mt-1.5! flex min-w-0 items-center gap-1 text-xs! leading-5! text-primary-foreground/85! sm:mt-2! sm:gap-1.5 sm:text-sm!">
             <MapPin size={15} aria-hidden="true" className="shrink-0" />
-
             <span className="truncate">{destination.tenViTri}</span>
           </p>
 
@@ -65,6 +64,6 @@ export default function DestinationCard({
           <ArrowUpRight size={18} />
         </span>
       </div>
-    </Link>
+    </AppNavigationLink>
   );
 }

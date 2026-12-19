@@ -1,35 +1,33 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 
+import { useAppNavigation } from "@/components/common/AppNavigation";
 import useDestinations from "@/features/destinations/hooks/useDestinations";
-import useStaySearch from "@/features/stay-search/hooks/useStaySearch";
+import { getDestinationPath } from "@/features/destinations/utils/destination-path.utils";
 import useSearchHistory, {
   type SearchHistoryItem,
 } from "@/features/stay-search/hooks/useSearchHistory";
+import useStaySearch from "@/features/stay-search/hooks/useStaySearch";
 import type { StaySearchErrors } from "@/features/stay-search/types/search.types";
 import {
   getTodayString,
   isValidDate,
 } from "@/features/stay-search/utils/date.utils";
-import { getDestinationPath } from "@/features/destinations/utils/destination-path.utils";
 
 type SearchErrors = StaySearchErrors & {
   destination?: string;
 };
 
 export default function useHeroSearch() {
-  const router = useRouter();
+  const navigate = useAppNavigation();
   const staySearch = useStaySearch();
 
   const { history, saveDestinationSearch, clearHistory } = useSearchHistory();
 
   const [destination, setDestination] = useState("");
   const [destinationOpen, setDestinationOpen] = useState(false);
-  const [destinationError, setDestinationError] = useState<
-    string | undefined
-  >();
+  const [destinationError, setDestinationError] = useState<string>();
 
   const { destinations, loading: destinationsLoading } = useDestinations(
     destinationOpen || Boolean(destination),
@@ -114,9 +112,7 @@ export default function useHeroSearch() {
     setDestinationOpen(false);
     staySearch.setGuestsOpen(false);
 
-    router.push(
-      `${getDestinationPath(selectedDestination)}?${params.toString()}`,
-    );
+    navigate(`${getDestinationPath(selectedDestination)}?${params.toString()}`);
   }
 
   return {

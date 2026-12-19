@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";

@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 
 import type { RoomType } from "@/features/rooms/types/room.types";
 import getRoomHref from "@/features/rooms/utils/getRoomHref";

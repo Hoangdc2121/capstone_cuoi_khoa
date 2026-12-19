@@ -1,76 +1,28 @@
 import { Empty } from "antd";
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 
 import AppImagePlaceholder from "@/components/common/AppImagePlaceholder";
 import type { BookingType } from "@/features/booking/types/booking.types";
-import { RoomService } from "@/features/rooms/services/Room.service";
 import getRoomHref from "@/features/rooms/utils/getRoomHref";
-import { apiFetch, type ApiResponse } from "@/lib/api-fetch";
 
 import TripCard from "../../../trips/components/results/TripCard";
 import { formatTripDate } from "../../../trips/utils/formatTripDate";
 import ProfileBookingRow from "./ProfileBookingRow";
+import loadProfileBookings, {
+  type ProfileBookingsVariant,
+} from "./loadProfileBookings";
 
 type ProfileBookingsProps = {
   bookings: readonly BookingType[];
-  variant?: "overview" | "grid";
-};
-
-type RoomLocation = {
-  tenViTri: string;
-  tinhThanh: string;
+  variant?: ProfileBookingsVariant;
 };
 
 export default async function ProfileBookings({
   bookings,
   variant = "grid",
 }: ProfileBookingsProps) {
-  const sortedBookings = [...bookings].sort(
-    (a, b) => b.ngayDen.localeCompare(a.ngayDen) || b.id - a.id,
-  );
-
-  const roomIds = [...new Set(sortedBookings.map(({ maPhong }) => maPhong))];
-
-  const roomResults = await Promise.allSettled(
-    roomIds.map(async (roomId) => {
-      const result = await RoomService.getById(roomId);
-
-      return [roomId, result?.content] as const;
-    }),
-  );
-
-  const roomsById = new Map(
-    roomResults.flatMap((result) =>
-      result.status === "fulfilled" ? [result.value] : [],
-    ),
-  );
-
-  const locationIds = new Set<number>();
-
-  if (variant === "overview") {
-    for (const room of roomsById.values()) {
-      if (room && Number.isSafeInteger(room.maViTri) && room.maViTri > 0) {
-        locationIds.add(room.maViTri);
-      }
-    }
-  }
-
-  const locationResults = await Promise.allSettled(
-    [...locationIds].map(async (locationId) => {
-      const result = await apiFetch<ApiResponse<RoomLocation>>(
-        `/api/vi-tri/${locationId}`,
-        { method: "GET" },
-      );
-
-      return [locationId, result?.content] as const;
-    }),
-  );
-
-  const locationsById = new Map(
-    locationResults.flatMap((result) =>
-      result.status === "fulfilled" ? [result.value] : [],
-    ),
-  );
+  const { sortedBookings, roomsById, locationsById } =
+    await loadProfileBookings(bookings, variant);
 
   return (
     <section aria-labelledby="profile-bookings-title">

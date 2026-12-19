@@ -3,7 +3,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { clearUser } from "@/app/(auth)/store/slices/authSlice";
 import type { ApiError, ApiSuccess } from "@/lib/api-response";
 
-import type { UserProfileType, UserRole } from "../types/user.types";
+import type { UserProfileType, UserRole } from "../../../../features/users/types/user.types";
 
 const LOAD_ERROR = "Không thể tải danh sách người dùng. Vui lòng thử lại.";
 

@@ -48,7 +48,7 @@ export default function RecentReviews({ reviews }: RecentReviewsProps) {
       )}
 
       <AnimatedArrowLink
-        href="/admin/reviews"
+        href="/ManagedReview"
         icon={<ChevronRight className="size-4" />}
         className="mt-3 w-full justify-between border-t border-border pt-3"
       >

@@ -2,7 +2,7 @@
 
 import { Avatar } from "antd";
 import { ChevronDown, LogIn, UserRound } from "lucide-react";
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 
 import AppButton from "@/components/common/AppButton";
 
@@ -35,21 +35,21 @@ export default function AdminSidebarAccount({
 
   if (!account) {
     return (
-      <Link
+      <AppButton
+        type="text"
         href="/login"
         onClick={onLoginClick}
         aria-label="Đăng nhập"
         title={expanded ? undefined : "Đăng nhập"}
-        className="mt-3 grid h-11 shrink-0 grid-cols-[68px_minmax(0,1fr)] items-center text-muted-foreground! no-underline! transition-colors hover:bg-muted hover:text-foreground! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        icon={<LogIn size={16} aria-hidden="true" />}
+        className={`mt-3 flex! min-h-10 shrink-0 items-center! gap-2! rounded-md! border-0! bg-transparent! text-sm! font-medium! text-primary! no-underline! transition-colors hover:bg-accent! focus-visible:bg-accent! motion-reduce:transition-none ${
+          expanded
+            ? "mx-1 justify-start! px-3!"
+            : "mx-auto size-10! justify-center! px-0!"
+        }`}
       >
-        <span className="grid place-items-center">
-          <LogIn aria-hidden="true" className="size-4" />
-        </span>
-
-        {expanded && (
-          <span className="whitespace-nowrap text-sm">Đăng nhập</span>
-        )}
-      </Link>
+        {expanded && <span className="whitespace-nowrap">Đăng nhập</span>}
+      </AppButton>
     );
   }
 

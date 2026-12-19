@@ -1,18 +1,18 @@
 "use client";
 
-import { notifyError, notifySuccess } from "@/utils/notification";
-import type { ApiError, ApiSuccess } from "@/lib/api-response";
+import { useRef, useState, type SubmitEvent } from "react";
+import type { ZodError } from "zod";
 
+import { useAppNavigation } from "@/components/common/AppNavigation";
+import type { ApiError, ApiSuccess } from "@/lib/api-response";
+import { notifyError, notifySuccess } from "@/utils/notification";
 import {
   type SignUpFormValues,
   signUpInfoSchema,
   signUpSchema,
 } from "@/validations/auth.schema";
-import { useRouter } from "next/navigation";
-import { useRef, useState, type SubmitEvent } from "react";
-import type { ZodError } from "zod";
 
-// không chọn giới tính thì giữ undefined, khi submit, thì zod sẽ báo lỗi
+// Giữ undefined khi chưa chọn giới tính để Zod báo lỗi lúc gửi form.
 type RegisterValues = Omit<SignUpFormValues, "gender"> & {
   gender: boolean | undefined;
 };
@@ -31,27 +31,26 @@ const initialValues: RegisterValues = {
   confirmPassword: "",
 };
 
-// chuyển danh sách lỗi zod sang lỗi theo từng trường
-
 function getFieldErrors(issues: ZodError["issues"]): FieldErrors {
   const fieldErrors: FieldErrors = {};
 
   for (const issue of issues) {
-    const fied = issue.path[0];
+    const field = issue.path[0];
 
     if (
-      typeof fied === "string" &&
-      Object.prototype.hasOwnProperty.call(initialValues, fied)
+      typeof field === "string" &&
+      Object.prototype.hasOwnProperty.call(initialValues, field)
     ) {
-      const key = fied as keyof RegisterValues;
+      const key = field as keyof RegisterValues;
       fieldErrors[key] ??= issue.message;
     }
   }
+
   return fieldErrors;
 }
 
 export function useRegisterForm() {
-  const router = useRouter();
+  const navigate = useAppNavigation();
   const submitting = useRef(false);
 
   const [step, setStep] = useState<1 | 2>(1);
@@ -59,7 +58,6 @@ export function useRegisterForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
 
-  //   cập nhật giá trị và xóa lỗi của trường đó
   function setFieldValue<K extends keyof RegisterValues>(
     field: K,
     value: RegisterValues[K],
@@ -67,8 +65,6 @@ export function useRegisterForm() {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
-
-  //   kiểm tra khi người dùng rồi ô
 
   function validateField(field: keyof RegisterValues) {
     const result = signUpSchema.safeParse(values);
@@ -83,7 +79,6 @@ export function useRegisterForm() {
     }));
   }
 
-  //   kiểm tra thông tin của bước 1
   function nextStep() {
     if (submitting.current) return;
 
@@ -122,7 +117,7 @@ export function useRegisterForm() {
       const fieldErrors = getFieldErrors(result.error.issues);
       setErrors(fieldErrors);
 
-      // Nếu thông tin bước 1 không hợp lệ, quay lại bước đó.
+      // Quay lại bước 1 nếu thông tin ở bước đó chưa hợp lệ.
       if (
         fieldErrors.name ||
         fieldErrors.email ||
@@ -141,7 +136,7 @@ export function useRegisterForm() {
     setPending(true);
 
     try {
-      const res = await fetch("/api/auth/register", {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -149,21 +144,20 @@ export function useRegisterForm() {
         body: JSON.stringify(result.data),
       });
 
-      const body: RegisterResult = await res.json();
+      const body: RegisterResult = await response.json();
 
       if (!body.success) {
         notifyError(body.error.message);
         return;
       }
 
-      if (!res.ok) {
+      if (!response.ok) {
         notifyError("Không thể đăng ký, vui lòng thử lại.");
         return;
       }
 
       notifySuccess(body.message ?? "Đăng ký thành công!");
-
-      router.replace("/login");
+      navigate("/login", { replace: true });
     } catch {
       notifyError("Không thể kết nối, vui lòng thử lại.");
     } finally {

@@ -4,6 +4,7 @@ import { Alert } from "antd";
 import { useRouter } from "next/navigation";
 
 import AppButton from "@/components/common/AppButton";
+import { useAppNavigation } from "@/components/common/AppNavigation";
 
 type AdminErrorStateProps = {
   message: string;
@@ -19,6 +20,7 @@ export default function AdminErrorState({
   loginHref = "/login",
 }: AdminErrorStateProps) {
   const router = useRouter();
+  const navigate = useAppNavigation();
 
   return (
     <div className="grid min-w-0 justify-items-start gap-3">
@@ -28,7 +30,7 @@ export default function AdminErrorState({
         <AppButton
           type="primary"
           htmlType="button"
-          onClick={() => router.push(loginHref)}
+          onClick={() => navigate(loginHref)}
         >
           Đăng nhập
         </AppButton>

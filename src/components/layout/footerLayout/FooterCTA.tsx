@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 import { Plus } from "lucide-react";
 
 import Container from "@/components/common/Container";

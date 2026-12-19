@@ -77,10 +77,10 @@ export default function BookingSchedule({ schedule }: BookingScheduleProps) {
           )}
 
           <AnimatedArrowLink
-            href={{
-              pathname: "/ManagedBooking",
-              query: { view: "schedule", date: today.date },
-            }}
+            href={`/ManagedBooking?${new URLSearchParams({
+              view: "schedule",
+              date: today.date,
+            }).toString()}`}
             icon={<ChevronRight className="size-4" />}
             className="mt-3 w-full justify-between border-t border-border pt-3"
           >

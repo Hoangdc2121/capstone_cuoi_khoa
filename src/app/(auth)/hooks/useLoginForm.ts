@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState, type SubmitEvent } from "react";
-import { useRouter } from "next/navigation";
 
 import { setUser } from "@/app/(auth)/store/slices/authSlice";
 import type { SignInPayload } from "@/app/(auth)/types/auth.type";
+import { useAppNavigation } from "@/components/common/AppNavigation";
 import type { UserRole } from "@/features/users/types/user.types";
 import type { ApiError, ApiSuccess } from "@/lib/api-response";
 import { useAppDispatch } from "@/redux/hooks";
@@ -23,7 +23,7 @@ type LoginResult =
   | ApiError;
 
 export function useLoginForm() {
-  const router = useRouter();
+  const navigate = useAppNavigation();
   const dispatch = useAppDispatch();
   const submitting = useRef(false);
 
@@ -100,8 +100,10 @@ export function useLoginForm() {
       dispatch(setUser(account));
       notifySuccess(body.message ?? "Đăng nhập thành công!");
 
-      router.replace(account.role === "ADMIN" ? "/dashboard" : "/");
-      router.refresh();
+      navigate(account.role === "ADMIN" ? "/dashboard" : "/", {
+        replace: true,
+        refresh: true,
+      });
     } catch {
       notifyError("Không thể kết nối, vui lòng thử lại.");
     } finally {

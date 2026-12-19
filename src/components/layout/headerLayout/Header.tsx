@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, UserRound } from "lucide-react";
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 
 import AppButton from "@/components/common/AppButton";
 import BrandLogo from "@/components/common/BrandLogo";
@@ -15,6 +15,7 @@ import AccountDropdown from "../client/components/AccountDropdown";
 import useHeader from "../client/hooks/useHeader";
 import useHeaderAccount from "../client/hooks/useHeaderAccount";
 import { desktopNavigation } from "../client/navigation/navigation";
+import { AppNavigationLink } from "@/components/common/AppNavigation";
 
 export default function Header() {
   const { solid, isActive, handleNavigation } = useHeader();
@@ -79,7 +80,7 @@ export default function Header() {
                   }
 
                   return (
-                    <Link
+                    <AppNavigationLink
                       key={item.href}
                       href={href}
                       onClick={() => handleNavigation(href)}
@@ -87,7 +88,7 @@ export default function Header() {
                       className={className}
                     >
                       {item.label}
-                    </Link>
+                    </AppNavigationLink>
                   );
                 })}
               </nav>

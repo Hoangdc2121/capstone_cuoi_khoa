@@ -2,7 +2,7 @@
 
 import { Dropdown } from "antd";
 import { LogIn, LogOut, UserPlus, UserRound } from "lucide-react";
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
 

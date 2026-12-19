@@ -4,7 +4,7 @@ import destinationReducer from "../features/destinations/store/slice/destination
 import roomReducer from "../features/rooms/store/roomSlice"
 import commentReducer from "@/features/rooms/store/commentSlice";
 import bookingReducer from "@/features/booking/store/bookingSlice";
-import managedUsersReducer from "@/features/users/store/managedUsersSlice";
+import managedUsersReducer from "@/app/(admin)/ManagedUser/store/managedUsersSlice";
 import managedCommentsReducer from "@/app/(admin)/ManagedReview/store/managedCommentsSlice";
 export const makeStore = () => {
   return configureStore({

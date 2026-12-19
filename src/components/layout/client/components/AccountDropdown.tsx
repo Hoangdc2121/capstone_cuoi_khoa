@@ -2,7 +2,7 @@
 
 import { ConfigProvider, Dropdown, type MenuProps } from "antd";
 import { LogIn, LogOut, UserPlus, UserRound } from "lucide-react";
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 import type { ReactElement } from "react";
 
 import useLogout from "../hooks/useLogout";

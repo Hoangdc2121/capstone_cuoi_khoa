@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPin } from "lucide-react";
-import Link from "next/link";
+import { AppNavigationLink as Link } from "@/components/common/AppNavigation";
 import { useState } from "react";
 
 import AppImagePlaceholder from "@/components/common/AppImagePlaceholder";
@@ -89,7 +89,7 @@ export default function ExploreRoomCard({
             {/* Hai dòng, mỗi dòng cao 24px trên grid nhiều cột. */}
             <h3
               title={room.tenPhong}
-              className="mb-0! mt-1.5! line-clamp-2 font-heading text-base! font-semibold! leading-6! text-foreground! sm:mt-2! sm:h-12 sm:text-lg!"
+              className="mb-0! mt-1.5! line-clamp-2 font-heading text-base! font-semibold! leading-6! text-foreground! group-hover:text-accent-foreground! sm:mt-2! sm:h-12 sm:text-lg!"
             >
               {room.tenPhong}
             </h3>

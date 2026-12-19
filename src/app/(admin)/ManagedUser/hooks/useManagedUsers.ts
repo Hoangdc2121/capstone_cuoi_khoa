@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { fetchManagedUsers } from "@/features/users/store/managedUsersSlice";
+import { fetchManagedUsers } from "@/app/(admin)/ManagedUser/store/managedUsersSlice";
 import type { UserRole } from "@/features/users/types/user.types";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 
